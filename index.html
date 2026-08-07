@@ -1,0 +1,2984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BE YOURSELF</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ================================================
+   Root Variables — "Midnight Aurora" Dark Theme
+================================================ */
+:root {
+  --bg: #0B0B14;
+  --bg-soft: rgba(255,255,255,0.04);
+  --bg-hover: rgba(255,255,255,0.08);
+  --surface: rgba(255,255,255,0.06);
+  --surface-2: rgba(255,255,255,0.1);
+  --ink: #F0F0F5;
+  --ink-2: #C8C8D8;
+  --ink-3: #8888A0;
+  --ink-4: #555568;
+  --line: rgba(255,255,255,0.08);
+  --line-2: rgba(255,255,255,0.15);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-kr: 'Noto Sans KR', sans-serif;
+  --font-serif: 'Noto Serif SC', Georgia, serif;
+  --mono: 'SF Mono', 'Fira Code', monospace;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Aurora background blobs */
+body::before {
+  content: '';
+  position: fixed;
+  top: -15%; left: -10%;
+  width: 60%; height: 60%;
+  background: radial-gradient(circle, rgba(168,85,247,0.12), transparent 70%);
+  pointer-events: none; z-index: 0;
+  animation: aurora1 20s ease-in-out infinite alternate;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -15%; right: -10%;
+  width: 60%; height: 60%;
+  background: radial-gradient(circle, rgba(59,130,246,0.1), transparent 70%);
+  pointer-events: none; z-index: 0;
+  animation: aurora2 25s ease-in-out infinite alternate;
+}
+@keyframes aurora1 { from{transform:translate(0,0)} to{transform:translate(40px,30px)} }
+@keyframes aurora2 { from{transform:translate(0,0)} to{transform:translate(-30px,-40px)} }
+
+.screen {
+  position: fixed; inset: 0; z-index: 1;
+  display: none; overflow-y: auto;
+  animation: fadeIn 0.35s var(--ease);
+}
+.screen.active { display: flex; flex-direction: column; }
+@keyframes fadeIn { from{opacity:0;transform:scale(0.98)} to{opacity:1;transform:scale(1)} }
+
+/* ================================================
+   Home Screen
+================================================ */
+#screen-home {
+  align-items: center; justify-content: center;
+  padding: 60px 32px;
+}
+.home-title {
+  position: absolute; top: 48px; left: 0; right: 0;
+  text-align: center; font-size: 14px; font-weight: 700;
+  letter-spacing: 6px; text-transform: uppercase;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #3b82f6);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.home-container {
+  width: 100%; max-width: 860px;
+  background: var(--surface); backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--line); border-radius: 32px;
+  padding: 40px 24px 64px; position: relative;
+}
+.rings-wrapper {
+  width: 100%; max-width: 720px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(2,1fr);
+  grid-template-rows: repeat(3, auto); gap: 40px 32px;
+  justify-items: center; align-items: center;
+}
+
+.ring {
+  position: relative; width: 128px; height: 128px;
+  border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.35s var(--ease), filter 0.35s var(--ease);
+}
+.ring:hover {
+  transform: scale(1.15);
+  filter: brightness(1.25);
+}
+.ring:active { transform: scale(0.95); }
+.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); width: 128px; height: 128px; transition: filter 0.35s var(--ease); }
+.ring:hover svg { filter: drop-shadow(0 0 12px rgba(168,85,247,0.4)); }
+.ring-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 5; transition: stroke 0.35s; }
+.ring:hover .ring-bg { stroke: rgba(255,255,255,0.12); }
+.ring-progress { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.8s var(--ease), stroke-width 0.35s; }
+.ring:hover .ring-progress { stroke-width: 6; }
+.ring-inner { position: relative; z-index: 2; text-align: center; pointer-events: none; transition: transform 0.35s var(--ease); }
+.ring:hover .ring-inner { transform: scale(1.08); }
+.ring-label { font-size: 16px; font-weight: 500; color: var(--ink); }
+.ring-pct { font-size: 11px; color: var(--ink-3); margin-top: 3px; font-family: var(--mono); }
+.ring-add { border: 1px dashed var(--line-2); border-radius: 50%; transition: all 0.35s var(--ease); }
+.ring-add:hover { border-color: var(--ink-3); background: var(--bg-hover); }
+.ring-add .ring-label { font-size: 16px; font-weight: 300; color: var(--ink-3); }
+
+.settings-btn {
+  position: absolute; bottom: 20px; right: 20px;
+  width: 35px; height: 35px; border-radius: 50%;
+  border: none; background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s var(--ease);
+  opacity: 0.6;
+}
+.settings-btn:hover { background: var(--bg-hover); opacity: 1; }
+.settings-btn svg { width: 15px; height: 15px; stroke: var(--ink-2); }
+
+@media (min-width: 768px) {
+  .home-title { font-size: 15px; letter-spacing: 7px; top: 40px; }
+  .ring { width: 140px; height: 140px; }
+  .ring svg { width: 140px; height: 140px; }
+  .ring-label { font-size: 17px; }
+  .rings-wrapper { grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(2, auto); gap: 64px 56px; }
+  .home-container { padding: 72px 64px 104px; }
+}
+
+/* ================================================
+   Language Sub-Screen
+================================================ */
+#screen-language {
+  align-items: center; justify-content: flex-start;
+  padding: 60px 32px 40px;
+}
+.lang-header {
+  width: 100%; max-width: 760px;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 40px;
+}
+.lang-title { font-size: 22px; font-weight: 600; }
+.lang-rings-row {
+  width: 100%; max-width: 760px;
+  display: flex; justify-content: center; gap: 80px; margin-bottom: 40px;
+}
+.lang-ring { text-align: center; cursor: pointer; }
+.lang-ring .ring:hover { transform: none; }
+.lang-ring .ring:hover .ring-bg { stroke: rgba(255,255,255,0.12); }
+.lang-ring .ring:hover .ring-progress { stroke-width: 6; }
+.lang-ring .ring:hover .ring-inner { transform: translate(-50%,-50%) scale(1); }
+.lang-ring .ring { width: 150px; height: 150px; margin: 0 auto; position: relative; }
+.lang-ring .ring svg { width: 150px !important; height: 150px !important; position: absolute; inset: 0; transform: rotate(-90deg); }
+.lang-ring .ring-label { font-size: 20px; }
+.lang-ring .ring-pct { font-size: 13px; }
+.lang-ring-name { margin-top: 14px; font-size: 16px; font-weight: 500; color: var(--ink); }
+.lang-ring-sub { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+
+.lang-stats { width: 100%; max-width: 760px; }
+.lang-stat-card {
+  background: var(--surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 16px; cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+.lang-stat-card:hover { background: var(--bg-hover); border-color: var(--line-2); }
+.lang-stat-card .flex-between { margin-bottom: 10px; }
+.lang-stat-card h3 { font-size: 16px; font-weight: 600; }
+.lang-stat-card .arrow { color: var(--ink-3); font-size: 18px; }
+
+@media (min-width: 768px) {
+  .lang-ring .ring { width: 170px; height: 170px; }
+  .lang-ring .ring svg { width: 170px !important; height: 170px !important; }
+  .lang-rings-row { gap: 100px; }
+}
+
+/* ================================================
+   Korean 40-Sound Screen
+================================================ */
+#screen-korean { background: var(--bg); }
+.kr-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(11,11,20,0.9); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+}
+.kr-body {
+  flex: 1; padding: 28px 32px; max-width: 900px; width: 100%;
+  margin: 0 auto; padding-bottom: 60px;
+}
+.kr-progress-card {
+  background: linear-gradient(135deg, rgba(249,115,22,0.12), rgba(236,72,153,0.08));
+  border: 1px solid rgba(249,115,22,0.2); border-radius: var(--radius);
+  padding: 24px; margin-bottom: 20px; text-align: center;
+}
+.kr-progress-card .kr-count { font-size: 32px; font-weight: 700; font-family: var(--mono); }
+.kr-progress-card .kr-count span { color: var(--ink-3); font-size: 18px; }
+.kr-progress-card .kr-label { font-size: 12px; color: var(--ink-3); margin-top: 4px; letter-spacing: 1px; }
+.kr-progress-bar { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; margin-top: 14px; }
+.kr-progress-fill { height: 100%; background: linear-gradient(90deg, #f97316, #ec4899); border-radius: 3px; transition: width 0.6s var(--ease); }
+
+.kr-mode-toggle {
+  display: flex; gap: 0; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 3px; margin-bottom: 20px;
+}
+.kr-mode-btn {
+  flex: 1; padding: 8px 16px; font-size: 13px; font-weight: 500;
+  color: var(--ink-3); background: none; border: none;
+  border-radius: 9px; cursor: pointer; transition: all 0.2s;
+  font-family: var(--font);
+}
+.kr-mode-btn.active { background: var(--surface-2); color: var(--ink); }
+
+.kr-section-title {
+  font-size: 14px; font-weight: 600; color: var(--ink-2);
+  margin: 24px 0 12px; display: flex; align-items: center; gap: 8px;
+}
+.kr-section-title .count { font-size: 11px; color: var(--ink-4); font-weight: 400; }
+
+.kr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; }
+.kr-card {
+  aspect-ratio: 1; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s var(--ease);
+  position: relative; overflow: hidden;
+}
+.kr-card:hover { background: var(--bg-hover); border-color: var(--line-2); transform: translateY(-2px); }
+.kr-card.learned {
+  background: linear-gradient(135deg, rgba(249,115,22,0.15), rgba(236,72,153,0.1));
+  border-color: rgba(249,115,22,0.3);
+}
+.kr-card .kr-char {
+  font-family: var(--font-kr); font-size: 28px; font-weight: 700;
+  color: var(--ink); line-height: 1;
+}
+.kr-card .kr-rom { font-size: 10px; color: var(--ink-3); margin-top: 4px; font-family: var(--mono); }
+.kr-card .kr-check {
+  position: absolute; top: 4px; right: 4px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #f97316; display: none;
+  align-items: center; justify-content: center;
+  font-size: 9px; color: #fff;
+}
+.kr-card.learned .kr-check { display: flex; }
+
+/* Flashcard mode */
+.kr-flashcard {
+  background: var(--surface); backdrop-filter: blur(16px);
+  border: 1px solid var(--line-2); border-radius: 24px;
+  padding: 40px 28px; text-align: center; margin-bottom: 20px;
+  min-height: 280px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: all 0.3s var(--ease);
+  position: relative; overflow: hidden;
+}
+.kr-flashcard:hover { border-color: rgba(249,115,22,0.3); }
+.kr-flashcard::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(249,115,22,0.06), transparent 60%);
+  pointer-events: none;
+}
+.kr-flashcard .fc-char {
+  font-family: var(--font-kr); font-size: 80px; font-weight: 700;
+  background: linear-gradient(135deg, #f97316, #ec4899);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1; margin-bottom: 16px;
+}
+.kr-flashcard .fc-rom { font-size: 22px; font-weight: 500; color: var(--ink-2); font-family: var(--mono); }
+.kr-flashcard .fc-romanization { font-size: 14px; color: var(--ink-3); margin-top: 8px; }
+.kr-fc-speak svg { width: 18px; height: 18px; color: #f97316; }
+.kr-fc-speak:hover { background: rgba(249,115,22,0.15); border-color: rgba(249,115,22,0.3); }
+
+.kr-study-bar { height: 4px; background: var(--surface-2); border-radius: 2px; margin-bottom: 16px; overflow: hidden; }
+.kr-study-bar-fill { height: 100%; background: linear-gradient(90deg, #f97316, #ec4899); border-radius: 2px; transition: width 0.4s; }
+
+/* ================================================
+   Word Book (English Vocabulary)
+================================================ */
+.wb-list { width: 100%; }
+.wb-card {
+  background: var(--surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 16px; cursor: pointer;
+  transition: all 0.25s var(--ease); position: relative;
+}
+.wb-card:hover { background: var(--bg-hover); border-color: var(--line-2); transform: translateY(-2px); }
+.wb-card-top { display: flex; align-items: center; justify-content: space-between; }
+.wb-card-info { display: flex; align-items: center; gap: 14px; flex: 1; }
+.wb-card-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(6,182,212,0.15));
+  border: 1px solid rgba(59,130,246,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.wb-card-name { font-size: 16px; font-weight: 600; color: var(--ink); }
+.wb-card-meta { font-size: 11px; color: var(--ink-3); margin-top: 3px; font-family: var(--mono); }
+.wb-add-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px dashed var(--line-2); background: none;
+  font-size: 20px; color: var(--ink-3); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.wb-add-btn:hover { color: var(--ink); border-color: var(--ink-3); background: var(--bg-hover); }
+.wb-progress-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.wb-progress-track { flex: 1; height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+.wb-progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #06b6d4); border-radius: 3px; transition: width 0.6s var(--ease); }
+.wb-progress-text { font-size: 11px; color: var(--ink-3); font-family: var(--mono); white-space: nowrap; }
+.wb-start-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 12px; margin-top: 14px;
+  background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(6,182,212,0.1));
+  border: 1px solid rgba(59,130,246,0.25); border-radius: var(--radius-sm);
+  color: #60a5fa; font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: all 0.2s var(--ease); font-family: var(--font);
+}
+.wb-start-btn:hover { background: linear-gradient(135deg, rgba(59,130,246,0.25), rgba(6,182,212,0.18)); border-color: rgba(59,130,246,0.4); }
+
+/* Chapter list */
+.wb-ch-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.wb-ch-back {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: 14px; color: var(--ink-2); transition: color 0.2s;
+}
+.wb-ch-back:hover { color: var(--ink); }
+.wb-ch-title { font-size: 16px; font-weight: 600; }
+.wb-ch-list { width: 100%; }
+.wb-ch-item {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 10px;
+  cursor: pointer; transition: all 0.2s var(--ease);
+}
+.wb-ch-item:hover { background: var(--bg-hover); border-color: var(--line-2); transform: translateX(4px); }
+.wb-ch-num {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #60a5fa; font-family: var(--mono);
+  flex-shrink: 0;
+}
+.wb-ch-info { flex: 1; min-width: 0; }
+.wb-ch-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+.wb-ch-meta { font-size: 11px; color: var(--ink-3); margin-top: 2px; font-family: var(--mono); }
+.wb-ch-bar { width: 60px; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; flex-shrink: 0; }
+.wb-ch-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #06b6d4); border-radius: 2px; transition: width 0.4s; }
+.wb-ch-arrow { color: var(--ink-4); font-size: 16px; flex-shrink: 0; }
+
+/* Flashcard study */
+.wb-study-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.wb-study-back {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: 14px; color: var(--ink-2); transition: color 0.2s;
+}
+.wb-study-back:hover { color: var(--ink); }
+.wb-study-progress { font-size: 13px; color: var(--ink-3); font-family: var(--mono); }
+.wb-study-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; margin-bottom: 24px; }
+.wb-study-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #06b6d4); border-radius: 2px; transition: width 0.4s; }
+
+.wb-flashcard {
+  background: var(--surface); backdrop-filter: blur(16px);
+  border: 1px solid var(--line-2); border-radius: 24px;
+  padding: 40px 28px; text-align: center; margin-bottom: 20px;
+  min-height: 280px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: all 0.3s var(--ease);
+  position: relative; overflow: hidden;
+}
+.wb-flashcard:hover { border-color: rgba(59,130,246,0.3); }
+.wb-flashcard::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(59,130,246,0.06), transparent 60%);
+  pointer-events: none;
+}
+.wb-fc-word { font-size: 32px; font-weight: 700; color: var(--ink); letter-spacing: 0.5px; }
+.wb-fc-speak {
+  margin-top: 24px;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--line-2); background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s var(--ease); flex-shrink: 0;
+}
+.wb-fc-speak:hover { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); }
+.wb-fc-speak svg { width: 15px; height: 15px; color: #60a5fa; }
+.wb-fc-phonetic { font-size: 16px; color: var(--ink-3); margin-top: 10px; font-family: var(--mono); }
+.wb-fc-meaning { font-size: 18px; color: var(--ink-2); margin-top: 20px; }
+.wb-fc-hint { display: none; }
+
+.wb-fc-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wb-fc-nav-btn {
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  border: 1px solid var(--line-2); background: var(--surface);
+  color: var(--ink-2); font-size: 14px; cursor: pointer;
+  transition: all 0.2s; font-family: var(--font);
+}
+.wb-fc-nav-btn:hover { background: var(--bg-hover); color: var(--ink); }
+.wb-fc-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.wb-fc-mark {
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  border: 1px solid rgba(34,197,94,0.3); background: rgba(34,197,94,0.1);
+  color: #4ade80; font-size: 14px; cursor: pointer;
+  transition: all 0.2s; font-family: var(--font); font-weight: 500;
+}
+.wb-fc-mark:hover { background: rgba(34,197,94,0.2); }
+.wb-fc-mark.marked { background: rgba(34,197,94,0.25); }
+
+.wb-fc-counter { font-size: 13px; color: var(--ink-3); font-family: var(--mono); }
+
+.wb-empty {
+  text-align: center; padding: 60px 20px; color: var(--ink-4);
+}
+.wb-empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+/* ================================================
+   Detail Screen
+================================================ */
+#screen-detail { background: var(--bg); }
+.detail-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(11,11,20,0.9); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+}
+.back-btn {
+  width: 25px; height: 25px; border-radius: 50%;
+  border: 1px solid var(--line-2); background: var(--surface);
+  cursor: pointer; font-size: 13px; color: var(--ink-2);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.back-btn:hover { background: var(--bg-hover); }
+#detail-title { font-size: 18px; font-weight: 600; }
+.detail-body {
+  flex: 1; padding: 28px 32px; max-width: 900px; width: 100%;
+  margin: 0 auto; padding-bottom: 60px;
+}
+
+/* ================================================
+   Components
+================================================ */
+.card {
+  background: var(--surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 16px; transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--line-2); }
+.section-title {
+  font-size: 12px; font-weight: 600; color: var(--ink-3);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+/* Desktop multi-column layouts */
+@media (min-width: 768px) {
+  .grid-2 { gap: 16px; }
+  .grid-3 { gap: 16px; }
+  .wb-ch-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .kr-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 12px; }
+  .kr-card .kr-char { font-size: 32px; }
+  .kr-card .kr-rom { font-size: 11px; }
+}
+.stat-label { font-size: 11px; color: var(--ink-4); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+.stat-value { font-size: 24px; font-weight: 600; font-family: var(--mono); color: var(--ink); }
+.stat-sub { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+.mt-16 { margin-top: 16px; } .mb-16 { margin-bottom: 16px; } .mt-8 { margin-top: 8px; }
+
+.btn {
+  padding: 8px 16px; border: 1px solid transparent;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+  border-radius: var(--radius-sm); font-size: 13px; cursor: pointer;
+  font-weight: 500; transition: all 0.2s var(--ease); font-family: var(--font);
+}
+.btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn-outline { background: var(--surface-2); border-color: var(--line-2); color: var(--ink); }
+.btn-outline:hover { background: var(--bg-hover); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-ghost { background: none; border: none; color: var(--ink-4); cursor: pointer; font-size: 12px; padding: 4px 8px; border-radius: 4px; font-family: var(--font); transition: all 0.2s; }
+.btn-ghost:hover { color: #f87171; background: rgba(248,113,113,0.1); }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.tab {
+  padding: 10px 18px; font-size: 13px; color: var(--ink-3); cursor: pointer;
+  border: none; background: none; border-bottom: 2px solid transparent;
+  transition: all 0.2s; font-family: var(--font); position: relative; top: 1px;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--ink); font-weight: 500; border-bottom-color: #8b5cf6; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.3s; }
+
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 8px 10px; color: var(--ink-4); font-weight: 400; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--line); }
+td { padding: 10px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+tbody tr:hover { background: var(--bg-hover); }
+td.actions { font-family: var(--font); }
+
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 11px; color: var(--ink-3); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm); font-size: 14px; font-family: var(--font);
+  background: var(--surface); color: var(--ink); transition: border-color 0.2s;
+}
+.field input:focus, .field textarea:focus { outline: none; border-color: #8b5cf6; }
+.field input::placeholder { color: var(--ink-4); }
+.field select { cursor: pointer; }
+.field select option { background: #1a1a2e; color: var(--ink); }
+
+.progress-track { height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #8b5cf6, #ec4899); border-radius: 3px; transition: width 0.6s var(--ease); }
+
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center;
+  z-index: 200; padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: #15152A; border: 1px solid var(--line-2); border-radius: var(--radius);
+  padding: 24px; width: 100%; max-width: 420px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+  animation: modalUp 0.3s var(--ease); max-height: 90vh; overflow-y: auto;
+}
+@keyframes modalUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+.modal h3 { font-family: var(--font-serif); font-size: 18px; margin-bottom: 18px; font-weight: 600; color: var(--ink); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+.toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  background: #15152A; border: 1px solid var(--line-2); color: var(--ink);
+  padding: 10px 22px; border-radius: 100px; font-size: 13px; z-index: 300;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.toast.show { opacity: 1; }
+
+.checkin-cal { display: grid; grid-template-columns: repeat(7,1fr); gap: 5px; }
+.checkin-cal .day-label { font-size: 10px; color: var(--ink-4); text-align: center; }
+.checkin-cell {
+  aspect-ratio: 1; border-radius: 6px; background: var(--bg-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--ink-4); cursor: pointer; transition: all 0.15s;
+}
+.checkin-cell.checked { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; }
+.checkin-cell.today { border: 1px solid #8b5cf6; }
+.checkin-cell.empty { visibility: hidden; }
+
+.interest-item { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.interest-item:last-child { border-bottom: none; }
+.interest-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.interest-info { flex: 1; min-width: 0; }
+.interest-name { font-weight: 500; font-size: 14px; color: var(--ink); margin-bottom: 6px; }
+.interest-purpose { font-size: 13px; color: #c5e62e; font-weight: 500; line-height: 1.5; margin-top: 4px; }
+.interest-purpose:first-of-type { margin-top: 0; }
+.interest-meta { font-size: 11px; color: var(--ink-3); line-height: 1.6; margin-top: 4px; }
+.interest-meta:first-of-type { margin-top: 0; }
+.item-icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; flex-shrink: 0; }
+.item-icon-btn:hover { background: var(--bg-hover); color: var(--ink); }
+.item-icon-btn.danger:hover { color: #f87171; border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.08); }
+
+.sched-cal { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; margin-bottom: 16px; }
+.sched-day-head { font-size: 10px; color: var(--ink-4); text-align: center; padding: 4px 0; }
+.sched-cell { min-height: 64px; border: 1px solid var(--line); border-radius: 8px; padding: 4px; cursor: pointer; font-size: 11px; transition: all 0.15s; background: var(--surface); }
+.sched-cell:hover { background: var(--bg-hover); }
+.sched-cell.today { border-color: #8b5cf6; border-width: 2px; }
+.sched-cell.other-month { opacity: 0.3; }
+.sched-date { font-weight: 600; font-size: 12px; margin-bottom: 3px; color: var(--ink-2); }
+.sched-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #8b5cf6; margin-right: 2px; }
+
+.empty-state { text-align: center; padding: 36px 16px; color: var(--ink-4); }
+.empty-state p { font-size: 13px; }
+
+.badge { display: inline-flex; align-items: center; justify-content: center; min-width: 66px; padding: 2px 8px; border-radius: 100px; font-size: 10px; font-weight: 500; border: 1px solid var(--line-2); color: var(--ink-3); }
+
+.menu-list { list-style: none; }
+.menu-list li { padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: color 0.2s; color: var(--ink-2); }
+.menu-list li:hover { color: var(--ink); }
+.menu-list li:last-child { border-bottom: none; }
+
+/* Banner Overlay */
+#banner-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  animation: bannerFadeOut 0.6s ease 1s forwards;
+}
+#banner-overlay.hidden { display: none; }
+@keyframes bannerFadeOut { to { opacity: 0; visibility: hidden; } }
+.banner-logo {
+  font-size: 36px; font-weight: 700; letter-spacing: 8px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #3b82f6);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: bannerLogoIn 0.5s ease;
+}
+@keyframes bannerLogoIn { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+@media (min-width: 768px) { .banner-logo { font-size: 48px; letter-spacing: 10px; } }
+
+/* Korean Textbook */
+.kr-book-list { width: 100%; }
+.kr-book-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+  cursor: pointer; transition: all 0.2s var(--ease);
+}
+.kr-book-card:hover { background: var(--bg-hover); border-color: var(--line-2); transform: translateY(-2px); }
+.kr-book-card-top { display: flex; align-items: center; gap: 14px; }
+.kr-book-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(249,115,22,0.2), rgba(236,72,153,0.15));
+  border: 1px solid rgba(249,115,22,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.kr-book-name { font-size: 16px; font-weight: 600; color: var(--ink); }
+.kr-book-meta { font-size: 11px; color: var(--ink-3); margin-top: 3px; font-family: var(--mono); }
+.kr-lesson-list { width: 100%; }
+.kr-lesson-item {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 10px;
+  cursor: pointer; transition: all 0.2s var(--ease);
+}
+.kr-lesson-item:hover { background: var(--bg-hover); border-color: var(--line-2); transform: translateX(4px); }
+.kr-lesson-num {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #f97316; font-family: var(--mono);
+  flex-shrink: 0;
+}
+.kr-lesson-info { flex: 1; min-width: 0; }
+.kr-lesson-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+.kr-lesson-arrow { color: var(--ink-4); font-size: 16px; flex-shrink: 0; }
+.kr-video-wrap {
+  position: relative; width: 100%; padding-bottom: 56.25%;
+  border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 20px;
+  background: var(--surface);
+}
+.kr-video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+.kr-video-search {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 24px; border: 1px dashed var(--line-2); border-radius: var(--radius-sm);
+  color: var(--ink-3); font-size: 14px; cursor: pointer; transition: all 0.2s;
+  text-decoration: none;
+}
+.kr-video-search:hover { border-color: #f97316; color: #f97316; background: rgba(249,115,22,0.05); }
+@media (min-width: 768px) {
+  .kr-lesson-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
+
+/* ================================================
+   Workbench — Minimalist Black/White/Gray
+================================================ */
+#screen-work {
+  background: #f7f7f7; color: #1a1a1a;
+  flex-direction: row; overflow: hidden;
+}
+.wb-sidebar {
+  width: 180px; background: #fff; border-right: 1px solid #e5e5e5;
+  display: flex; flex-direction: column; flex-shrink: 0; z-index: 10;
+}
+.wb-sidebar-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  padding: 28px 20px 20px; color: #1a1a1a; border-bottom: 1px solid #f0f0f0;
+}
+.wb-avatar {
+  width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
+  border: 2px solid #e5e5e5; flex-shrink: 0;
+}
+.wb-nav { flex: 1; padding: 12px 0; }
+.wb-nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px; font-size: 14px; color: #888;
+  cursor: pointer; transition: all 0.15s; border-left: 2px solid transparent;
+  font-family: var(--font);
+}
+.wb-nav-item:hover { background: #fafafa; color: #333; }
+.wb-nav-item.active { background: #f5f5f5; color: #1a1a1a; border-left-color: #1a1a1a; font-weight: 500; }
+.wb-nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.6; }
+.wb-nav-item.active svg { opacity: 1; }
+.wb-nav-add {
+  padding: 12px 20px; border-top: 1px solid #f0f0f0;
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+  font-size: 14px; color: #aaa; transition: all 0.15s;
+}
+.wb-nav-add:hover { background: #fafafa; color: #666; }
+.wb-content { flex: 1; overflow-y: auto; padding: 28px 36px; }
+.wb-content::-webkit-scrollbar { width: 6px; }
+.wb-content::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+
+/* Home tab */
+.wb-home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 800px; }
+.wb-text-block { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; display: flex; flex-direction: column; }
+.wb-text-label { font-size: 12px; color: #aaa; padding: 14px 16px 0; font-weight: 500; }
+.wb-text-input { flex: 1; border: none; resize: none; padding: 10px 16px 16px; font-size: 14px; font-family: var(--font); background: transparent; color: #333; min-height: 100px; }
+.wb-text-input:focus { outline: none; }
+.wb-text-list { padding: 0 16px 12px; }
+.wb-text-item { font-size: 13px; color: #555; padding: 6px 0; border-bottom: 1px solid #f5f5f5; line-height: 1.5; }
+.wb-text-item:last-child { border-bottom: none; }
+.wb-text-item .ti-date { font-size: 10px; color: #ccc; font-family: var(--mono); margin-right: 8px; }
+.wb-cal-block { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; }
+.wb-cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.wb-cal-title { font-size: 13px; font-weight: 600; color: #333; }
+.wb-cal-nav { cursor: pointer; color: #999; font-size: 16px; padding: 2px 8px; border-radius: 4px; transition: all 0.15s; }
+.wb-cal-nav:hover { background: #f5f5f5; color: #333; }
+.wb-cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+.wb-cal-dow { font-size: 10px; color: #bbb; text-align: center; padding: 2px 0; }
+.wb-cal-day {
+  aspect-ratio: 1; border-radius: 5px; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: #666; cursor: pointer; transition: all 0.12s; background: #fafafa;
+}
+.wb-cal-day:hover { background: #eee; }
+.wb-cal-day.today { background: #1a1a1a; color: #fff; font-weight: 600; }
+.wb-cal-day.has-event { background: #e8e8e8; font-weight: 500; }
+.wb-cal-day.other-month { color: #ddd; background: transparent; }
+
+/* Mind Map */
+.wb-mindmap { padding: 8px 0; }
+.wb-mm-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.wb-mm-node { display: inline-flex; align-items: center; padding: 6px 14px; background: #fff; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; color: #333; cursor: pointer; transition: all 0.15s; }
+.wb-mm-node:hover { border-color: #999; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.wb-mm-node.root { background: #1a1a1a; color: #fff; border-color: #1a1a1a; font-weight: 600; }
+.wb-mm-node.editing { border-color: #1a1a1a; }
+.wb-mm-node input { border: none; outline: none; font-size: 13px; font-family: var(--font); background: transparent; color: inherit; width: 100px; }
+.wb-mm-children { margin-left: 28px; padding-left: 20px; border-left: 1px solid #e0e0e0; }
+.wb-mm-row { position: relative; padding: 6px 0; }
+.wb-mm-row::before { content: ''; position: absolute; left: -20px; top: 18px; width: 18px; height: 1px; background: #e0e0e0; }
+.wb-mm-row:last-child::before { height: 18px; top: 0; border-left: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0; border-radius: 0 0 0 8px; width: 18px; background: none; }
+.wb-mm-actions { display: inline-flex; gap: 4px; margin-left: 8px; opacity: 0; transition: opacity 0.15s; }
+.wb-mm-row:hover .wb-mm-actions { opacity: 1; }
+.wb-mm-act { width: 20px; height: 20px; border: 1px solid #ddd; border-radius: 4px; background: #fff; color: #999; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
+.wb-mm-act:hover { border-color: #666; color: #333; }
+.wb-mm-act.danger:hover { border-color: #e44; color: #e44; }
+
+/* Math */
+.wb-math-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.wb-math-date { font-size: 13px; color: #888; }
+.wb-math-stats { font-size: 12px; color: #aaa; font-family: var(--mono); }
+.wb-math-arena {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 420px;
+}
+.wb-math-card-main {
+  background: #fff; border: 1px solid #e5e5e5; border-radius: 16px;
+  padding: 48px 64px; text-align: center; width: 360px; max-width: 90vw;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.wb-math-card-main.correct { border-color: #1a1a1a; box-shadow: 0 0 0 3px rgba(26,26,26,0.08); }
+.wb-math-card-main.wrong { border-color: #e44; box-shadow: 0 0 0 3px rgba(238,68,68,0.1); }
+.wb-math-prog-bar { height: 3px; background: #f0f0f0; border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
+.wb-math-prog-fill { height: 100%; background: #1a1a1a; border-radius: 2px; transition: width 0.4s; }
+.wb-math-counter { font-size: 12px; color: #aaa; font-family: var(--mono); margin-bottom: 6px; }
+.wb-math-q-big { font-size: 48px; font-weight: 300; color: #1a1a1a; margin-bottom: 32px; font-family: var(--mono); letter-spacing: 2px; }
+.wb-math-input-big {
+  font-size: 36px; width: 120px; text-align: center;
+  border: none; border-bottom: 2px solid #1a1a1a;
+  padding: 4px 0; font-family: var(--mono); color: #1a1a1a; background: transparent;
+}
+.wb-math-input-big:focus { outline: none; }
+.wb-math-hint { font-size: 12px; color: #ccc; margin-top: 20px; }
+.wb-math-done {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 60px 40px;
+}
+.wb-math-done-num { font-size: 64px; font-weight: 200; color: #1a1a1a; font-family: var(--mono); }
+.wb-math-done-label { font-size: 14px; color: #888; }
+.wb-math-wrong-list { margin-top: 20px; max-width: 500px; }
+.wb-math-wrong-item { font-size: 13px; color: #c44; font-family: var(--mono); padding: 4px 0; border-bottom: 1px solid #f5f5f5; }
+
+/* Translation */
+.wb-trans-tabs { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 1px solid #e5e5e5; }
+.wb-trans-tab { padding: 8px 16px; font-size: 13px; color: #999; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; }
+.wb-trans-tab:hover { color: #555; }
+.wb-trans-tab.active { color: #1a1a1a; border-bottom-color: #1a1a1a; font-weight: 500; }
+.wb-trans-dir { display: flex; gap: 8px; margin-bottom: 16px; }
+.wb-trans-dir-btn { padding: 5px 14px; font-size: 12px; border: 1px solid #ddd; border-radius: 100px; background: #fff; color: #888; cursor: pointer; transition: all 0.15s; }
+.wb-trans-dir-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.wb-trans-sentence { font-size: 18px; color: #1a1a1a; margin-bottom: 20px; line-height: 1.6; }
+.wb-trans-answer { min-height: 48px; background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wb-trans-answer.empty::before { content: '点击下方单词排列'; color: #ccc; font-size: 13px; }
+.wb-trans-word { padding: 5px 12px; background: #fff; border: 1px solid #d5d5d5; border-radius: 5px; font-size: 14px; color: #333; cursor: pointer; transition: all 0.12s; user-select: none; }
+.wb-trans-word:hover { border-color: #999; background: #fafafa; }
+.wb-trans-word.used { opacity: 0.25; pointer-events: none; }
+.wb-trans-word.in-answer { background: #f0f0f0; border-color: #bbb; }
+.wb-trans-words-pool { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.wb-trans-result { font-size: 13px; padding: 8px 14px; border-radius: 6px; margin-top: 8px; display: none; }
+.wb-trans-result.show { display: block; }
+.wb-trans-result.correct { background: #f0f0f0; color: #333; }
+.wb-trans-result.wrong { background: #fff0f0; color: #c44; }
+.wb-trans-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+
+/* Desire */
+.wb-desire-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(234px,1fr)); gap: 16px; }
+.wb-desire-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; overflow: hidden; transition: all 0.2s; }
+.wb-desire-card:hover { border-color: #ccc; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.wb-desire-card.claimed { opacity: 0.6; }
+.wb-desire-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #f5f5f5; display: flex; align-items: center; justify-content: center; color: #ccc; font-size: 12px; }
+.wb-desire-info { padding: 10px 12px; }
+.wb-desire-name { font-size: 14px; font-weight: 500; color: #333; margin-bottom: 8px; }
+.wb-desire-actions { display: flex; gap: 6px; }
+.wb-desire-btn { padding: 4px 10px; font-size: 12px; border: 1px solid #e5e5e5; border-radius: 4px; background: #fff; color: #888; cursor: pointer; transition: all 0.12s; }
+.wb-desire-btn:hover { border-color: #999; color: #333; }
+.wb-desire-btn.danger:hover { border-color: #e44; color: #e44; }
+.wb-desire-add { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed #ddd; border-radius: 8px; padding: 24px; cursor: pointer; color: #aaa; font-size: 13px; transition: all 0.15s; }
+.wb-desire-add:hover { border-color: #999; color: #666; background: #fafafa; }
+
+/* Review 3-Column Layout */
+.review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; height: calc(100vh - 200px); min-height: 500px; }
+.review-col { display: flex; flex-direction: column; background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; overflow: hidden; transition: border-color 0.2s; }
+.review-col:hover { border-color: #d0d0d0; }
+.review-col-header { padding: 16px 18px 12px; font-size: 15px; font-weight: 600; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.review-col-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.review-col-count { font-size: 11px; color: #aaa; font-weight: 400; margin-left: auto; font-family: var(--mono); }
+.review-col-body { flex: 1; padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.review-item { background: #f9f9f9; border: 1px solid #eee; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #333; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: space-between; }
+.review-item:hover { background: #f0f0f0; border-color: #ddd; }
+.review-item-text { flex: 1; word-break: break-word; }
+.review-item-del { width: 20px; height: 20px; border: none; background: transparent; color: #ccc; cursor: pointer; border-radius: 4px; font-size: 14px; display: flex; align-items: center; justify-content: center; opacity: 0; transition: all 0.15s; flex-shrink: 0; }
+.review-item:hover .review-item-del { opacity: 1; }
+.review-item-del:hover { color: #e44; background: #fff0f0; }
+.review-add-bar { display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid #f0f0f0; flex-shrink: 0; }
+.review-add-input { flex: 1; border: 1px solid #eee; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-family: var(--font); color: #333; background: #fafafa; transition: border-color 0.2s; }
+.review-add-input:focus { outline: none; border-color: #bbb; background: #fff; }
+.review-add-btn { padding: 4px 14px; background: #1a1a1a; color: #fff; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; font-family: var(--font); transition: opacity 0.15s; white-space: nowrap; }
+.review-add-btn:hover { opacity: 0.85; }
+
+@media (max-width: 900px) {
+  .review-grid { grid-template-columns: 1fr; height: auto; min-height: auto; }
+  .review-col { min-height: 250px; }
+}
+
+@media (max-width: 768px) {
+  #screen-work { flex-direction: column; }
+  .wb-sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid #e5e5e5; }
+  .wb-sidebar-title { display: none; }
+  .wb-nav { display: flex; padding: 0; }
+  .wb-nav-item { padding: 10px 14px; border-left: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .wb-nav-item.active { border-bottom-color: #1a1a1a; border-left: none; }
+  .wb-nav-add { border-top: none; border-left: 1px solid #f0f0f0; padding: 10px 14px; }
+  .wb-content { padding: 16px; }
+  .wb-home-grid { grid-template-columns: 1fr; }
+  .wb-math-card-main { padding: 32px 24px; width: 100%; }
+  .wb-math-q-big { font-size: 36px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== Banner Overlay ========== -->
+<div id="banner-overlay">
+  <div class="banner-logo">BE YOURSELF</div>
+</div>
+
+<!-- ========== Home ========== -->
+<div id="screen-home" class="screen active">
+  <div class="home-title">BE YOURSELF</div>
+  <div class="home-container">
+    <div class="rings-wrapper" id="rings-wrapper"></div>
+    <button class="settings-btn" onclick="openSettings()" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ========== Language Sub-Screen ========== -->
+<div id="screen-language" class="screen">
+  <div class="lang-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <span class="lang-title">语言学习</span>
+  </div>
+  <div class="lang-rings-row" id="lang-rings-row"></div>
+  <div class="lang-stats" id="lang-stats"></div>
+</div>
+
+<!-- ========== Korean Textbook Screen ========== -->
+<div id="screen-korean" class="screen">
+  <div class="kr-header">
+    <button class="back-btn" onclick="goLanguage()">←</button>
+    <span style="font-size:18px;font-weight:600">韩语 · 教材</span>
+  </div>
+  <div class="kr-body" id="kr-body"></div>
+</div>
+
+<!-- ========== Detail ========== -->
+<div id="screen-detail" class="screen">
+  <div class="detail-header">
+    <button class="back-btn" id="detail-back-btn" onclick="detailBack()">←</button>
+    <span id="detail-title"></span>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+</div>
+
+<!-- ========== Workbench ========== -->
+<div id="screen-work" class="screen">
+  <div class="wb-sidebar">
+    <div class="wb-sidebar-title">
+      <img class="wb-avatar" src="avatar.png" alt="公主">
+      <span>公主的工作台</span>
+    </div>
+    <div class="wb-nav" id="wb-nav"></div>
+    <div class="wb-nav-add" onclick="addCustomTab()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>添加</span>
+    </div>
+  </div>
+  <div class="wb-content" id="wb-content"></div>
+</div>
+
+<!-- ========== Modal ========== -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<!-- ========== Toast ========== -->
+<div class="toast" id="toast"></div>
+
+<script src="ielts_vocab.js"></script>
+<script>
+/* ========================================================
+   State & Storage
+======================================================== */
+const STORAGE_KEY = 'my_tracker_v2';
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (!parsed.bible) parsed.bible = { checkins: [], progress: 0, target: 30, sessions: [], books: [], items: [] };
+      if (!parsed.exercise) parsed.exercise = { checkins: [], minutes: 0, target: 300, sessions: [], items: [] };
+      if (!parsed.bible.items) parsed.bible.items = [];
+      if (!parsed.exercise.items) parsed.exercise.items = [];
+      // Migrate old item format (icon/target/unit) to new format (purpose/time)
+      [parsed.bible.items, parsed.exercise.items, parsed.interests].forEach(arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(it => {
+          if (it.purpose === undefined) it.purpose = '';
+          if (it.time === undefined) it.time = '';
+          if (it.target !== undefined && it.progress !== undefined && !it.time) {
+            it.progress = Math.min(100, Math.round(pct(it.progress, it.target)));
+          }
+        });
+      });
+      if (!parsed.profile) parsed.profile = {};
+      if (!parsed.profile.bibleTarget) parsed.profile.bibleTarget = 30;
+      if (!parsed.profile.exerciseTarget) parsed.profile.exerciseTarget = 300;
+      if (!parsed.customRings) parsed.customRings = [];
+      if (!parsed.korean) parsed.korean = { learned: [], sessions: [] };
+      // Migrate old Korean 40-sound learned data to textbook format
+      if (parsed.korean.learned && parsed.korean.learned.length && parsed.korean.learned[0] && parsed.korean.learned[0].length <= 3 && !parsed.korean.learned[0].includes('_')) {
+        parsed.korean.learned = [];
+      }
+      if (!parsed.english) parsed.english = { bookProgress: {} };
+      if (!parsed.english.bookProgress) parsed.english.bookProgress = {};
+      if (!parsed.work) parsed.work = { notes: [], blockers: [], projects: null, review: null, mathHistory: {}, transProgress: {}, dseProgress: {}, desires: [], points: 0, customTabs: [] };
+      if (!parsed.work.notes) parsed.work.notes = [];
+      if (!parsed.work.blockers) parsed.work.blockers = [];
+      if (!parsed.work.mathHistory) parsed.work.mathHistory = {};
+      if (!parsed.work.transProgress) parsed.work.transProgress = {};
+      if (!parsed.work.dseProgress) parsed.work.dseProgress = {};
+      if (!parsed.work.desires) parsed.work.desires = [];
+      if (!parsed.work.customTabs) parsed.work.customTabs = [];
+      if (!parsed.work.reviewColumns) parsed.work.reviewColumns = { todo: [], process: [], result: [] };
+      if (!parsed.work.desires) parsed.work.desires = [];
+      if (!parsed.work.points) parsed.work.points = 0;
+      if (!parsed.work.customTabs) parsed.work.customTabs = [];
+      return parsed;
+    }
+  } catch(e) {}
+  // Try migrating from v1
+  try {
+    const raw1 = localStorage.getItem('my_tracker_v1');
+    if (raw1) {
+      const parsed1 = JSON.parse(raw1);
+      parsed1.korean = { learned: [], sessions: [] };
+      if (!parsed1.english) parsed1.english = { bookProgress: {} };
+      if (!parsed1.english.bookProgress) parsed1.english.bookProgress = {};
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed1));
+      localStorage.removeItem('my_tracker_v1');
+      return parsed1;
+    }
+  } catch(e) {}
+  // localStorage 不可用时尝试从 cookie 恢复（iOS Safari 隐私模式兜底）
+  try {
+    const m = document.cookie.match(new RegExp('(?:^|; )'+STORAGE_KEY+'=([^;]*)'));
+    if (m) return JSON.parse(decodeURIComponent(m[1]));
+  } catch(e) {}
+  return {
+    profile: { name: '', vocabTarget: 5000, finTarget: 100000, bibleTarget: 30, exerciseTarget: 300 },
+    finance: { funds: [], gold: [], nasdaq: [] },
+    english: { bookProgress: {} },
+    korean: { learned: [], sessions: [] },
+    bible: { checkins: [], progress: 0, target: 30, sessions: [], books: [], items: [] },
+    interests: [],
+    exercise: { checkins: [], minutes: 0, target: 300, sessions: [], items: [] },
+    schedule: [],
+    customRings: [],
+    work: { notes: [], blockers: [], projects: null, review: null, mathHistory: {}, transProgress: {}, dseProgress: {}, desires: [], points: 0, customTabs: [], reviewColumns: { todo: [], process: [], result: [] } }
+  };
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {
+    // iOS Safari 隐私模式 / 存储满时的兜底
+    try {
+      const d = new Date(); d.setFullYear(d.getFullYear()+1);
+      document.cookie = STORAGE_KEY+'='+encodeURIComponent(JSON.stringify(state))+';expires='+d.toUTCString()+';path=/;SameSite=Lax';
+    } catch(e2) { console.warn('数据保存失败，刷新后会丢失'); }
+  }
+}
+
+
+
+function $(s) { return document.querySelector(s); }
+function $$(s) { return document.querySelectorAll(s); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
+function fmt(n, p='') { const s = n<0?'-':''; return s+p+Math.abs(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(d) { const dt = new Date(d); return (dt.getMonth()+1)+'/'+dt.getDate(); }
+function pct(a,b) { return b>0 ? Math.min(100, Math.max(0, a/b*100)) : 0; }
+
+/* ========================================================
+   TTS Voice Manager
+======================================================== */
+let _ttsVoices = [];
+let _ttsReady = false;
+function initTTS() {
+  if (!('speechSynthesis' in window)) return;
+  _ttsVoices = speechSynthesis.getVoices();
+  _ttsReady = _ttsVoices.length > 0;
+  speechSynthesis.onvoiceschanged = () => {
+    _ttsVoices = speechSynthesis.getVoices();
+    _ttsReady = true;
+  };
+}
+initTTS();
+
+function pickBestVoice(lang) {
+  if (!_ttsReady) _ttsVoices = speechSynthesis.getVoices();
+  if (_ttsVoices.length === 0) return null;
+  const base = lang.split('-')[0];
+  // Priority: Google voices > premium/natural > any exact lang match > any base lang match
+  const priorities = [
+    v => v.lang === lang && /google/i.test(v.name),
+    v => v.lang === lang && /samantha|alex|karen|daniel|serena|tessa|google/i.test(v.name),
+    v => v.lang === lang,
+    v => v.lang.startsWith(base) && /google/i.test(v.name),
+    v => v.lang.startsWith(base),
+  ];
+  for (const fn of priorities) {
+    const found = _ttsVoices.find(fn);
+    if (found) return found;
+  }
+  return null;
+}
+
+function ttsSpeak(text, lang, rate) {
+  if (!('speechSynthesis' in window)) { toast('当前浏览器不支持语音合成'); return false; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = rate || 0.85;
+  u.pitch = 1.0;
+  const voice = pickBestVoice(lang);
+  if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+  return !!voice;
+}
+
+/* ========================================================
+   Ring Color Definitions
+======================================================== */
+const ringColors = {
+  finance:   { c1: '#00d4aa', c2: '#00a8e8' },
+  language:  { c1: '#a855f7', c2: '#ec4899' },
+  english:   { c1: '#3b82f6', c2: '#06b6d4' },
+  korean:    { c1: '#f97316', c2: '#ec4899' },
+  bible:     { c1: '#f59e0b', c2: '#ef4444' },
+  interests: { c1: '#ec4899', c2: '#f59e0b' },
+  work:      { c1: '#555555', c2: '#888888' },
+  exercise:  { c1: '#e8eaed', c2: '#9aa0a6' },
+};
+
+/* IELTS_BOOK loaded from ielts_vocab.js */
+
+function ringSVG(id, pctVal, c1, c2) {
+  const circ = 2 * Math.PI * 58;
+  const offset = circ - (Math.max(0, Math.min(100, pctVal)) / 100) * circ;
+  return `<svg viewBox="0 0 128 128">
+    <defs><linearGradient id="grad-${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+    </linearGradient></defs>
+    <circle class="ring-bg" cx="64" cy="64" r="58"/>
+    <circle class="ring-progress" cx="64" cy="64" r="58" stroke="url(#grad-${id})" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" style="filter:drop-shadow(0 0 3px ${c1}40)"/>
+  </svg>`;
+}
+
+function ringSVGLarge(id, pctVal, c1, c2, size) {
+  const r = size/2 - 5;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (Math.max(0, Math.min(100, pctVal)) / 100) * circ;
+  return `<svg viewBox="0 0 ${size} ${size}" style="width:100%;height:100%;">
+    <defs><linearGradient id="grad-${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+    </linearGradient></defs>
+    <circle class="ring-bg" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="5"/>
+    <circle class="ring-progress" cx="${size/2}" cy="${size/2}" r="${r}" stroke="url(#grad-${id})" stroke-width="5" stroke-linecap="round" fill="none" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" style="filter:drop-shadow(0 0 4px ${c1}50)"/>
+  </svg>`;
+}
+
+/* ========================================================
+   Ring Data & Pct Calculations
+======================================================== */
+function getRingData() {
+  const rings = [
+    { id: 'finance', label: '理财', pct: getFinancePct() },
+    { id: 'language', label: '语言', pct: getLanguagePct() },
+    { id: 'bible', label: '阅读', pct: getBiblePct() },
+    { id: 'work', label: '工作', pct: getWorkPct() },
+    { id: 'exercise', label: '运动', pct: getExercisePct() }
+  ];
+  state.customRings.forEach(r => rings.push({ id: 'custom-'+r.id, label: r.label, pct: r.pct || 0, custom: true }));
+  rings.push({ id: 'add', label: '+', add: true });
+  return rings;
+}
+
+function getFinancePct() {
+  let profit = 0;
+  state.finance.funds.forEach(t => profit += (t.pnl||0));
+  let qty=0, cost=0;
+  state.finance.gold.forEach(t => { if(t.dir==='buy'){cost+=t.qty*t.price;qty+=t.qty;}else{const avg=qty>0?cost/qty:0;cost-=avg*t.qty;qty-=t.qty;profit+=(t.price-avg)*t.qty;} });
+  qty=0;cost=0;
+  state.finance.nasdaq.forEach(t => { if(t.dir==='buy'){cost+=t.qty*t.price;qty+=t.qty;}else{const avg=qty>0?cost/qty:0;cost-=avg*t.qty;qty-=t.qty;profit+=(t.price-avg)*t.qty;} });
+  return pct(profit, state.profile.finTarget);
+}
+function getEnglishLearnedCount() {
+  const bp = state.english.bookProgress || {};
+  const ieltsBp = bp[IELTS_BOOK.id];
+  return ieltsBp && ieltsBp.learned ? ieltsBp.learned.length : 0;
+}
+function getEnglishPct() { return pct(getEnglishLearnedCount(), IELTS_BOOK.actualTotal); }
+function getKoreanPct() { return pct(getKoreanLearnedCount(), getKoreanTotalLessons()); }
+function getLanguagePct() { return (getEnglishPct() + getKoreanPct()) / 2; }
+function getBiblePct() {
+  if (!state.bible.items || !state.bible.items.length) return 0;
+  const total = state.bible.items.reduce((s,it) => s + Math.min(100,Math.max(0,it.progress||0)), 0);
+  return total / state.bible.items.length;
+}
+function getInterestPct() {
+  if (!state.interests.length) return 0;
+  const total = state.interests.reduce((s,it) => s + Math.min(100,Math.max(0,it.progress||0)), 0);
+  return total / state.interests.length;
+}
+function getExercisePct() {
+  if (!state.exercise.items || !state.exercise.items.length) return 0;
+  const total = state.exercise.items.reduce((s,it) => s + Math.min(100,Math.max(0,it.progress||0)), 0);
+  return total / state.exercise.items.length;
+}
+function getWorkPct() {
+  const w = state.work;
+  if (!w) return 0;
+  let score = 0, max = 5;
+  // Math completion today
+  const today = todayStr();
+  const mh = w.mathHistory[today];
+  if (mh && mh.completed) score++;
+  // Translation progress
+  if (w.dseProgress && Object.keys(w.dseProgress).length > 0) score++;
+  // Notes today
+  if (w.notes && w.notes.some(n => n.date === today)) score++;
+  // Mind map exists
+  if (w.projects) score++;
+  // Desires exist
+  if (w.desires && w.desires.length > 0) score++;
+  return (score / max) * 100;
+}
+
+/* ========================================================
+   Render Home
+======================================================== */
+function renderHome() {
+  const wrap = $('#rings-wrapper');
+  const rings = getRingData();
+  wrap.innerHTML = rings.map((r) => {
+    if (r.add) {
+      return `<div class="ring ring-add" onclick="openAddMenu()"><div class="ring-inner"><div class="ring-label">+</div></div></div>`;
+    }
+    const colors = ringColors[r.id] || { c1: '#8b5cf6', c2: '#ec4899' };
+    return `<div class="ring" onclick="handleRingClick('${r.id.replace("'","\\'")}')">
+      ${ringSVG(r.id, r.pct, colors.c1, colors.c2)}
+      <div class="ring-inner">
+        <div class="ring-label">${r.label}</div>
+        <div class="ring-pct">${r.pct.toFixed(0)}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ========================================================
+   Navigation
+======================================================== */
+let detailBackTarget = 'home'; // 'home' or 'language'
+
+function goHome() {
+  $('#screen-language').classList.remove('active');
+  $('#screen-korean').classList.remove('active');
+  $('#screen-detail').classList.remove('active');
+  $('#screen-work').classList.remove('active');
+  $('#screen-home').classList.add('active');
+  renderHome();
+}
+
+function goWork() {
+  $('#screen-home').classList.remove('active');
+  $('#screen-language').classList.remove('active');
+  $('#screen-korean').classList.remove('active');
+  $('#screen-detail').classList.remove('active');
+  $('#screen-work').classList.add('active');
+  renderWorkbench('home');
+}
+
+function goLanguage() {
+  $('#screen-home').classList.remove('active');
+  $('#screen-korean').classList.remove('active');
+  $('#screen-detail').classList.remove('active');
+  $('#screen-language').classList.add('active');
+  renderLanguage();
+}
+
+function goKorean() {
+  $('#screen-language').classList.remove('active');
+  $('#screen-korean').classList.add('active');
+  renderKorean();
+}
+
+function detailBack() {
+  // Handle English word book view navigation
+  if (currentDetail === 'english') {
+    if (engView === 'study') { renderEngChapters(); return; }
+  }
+  if (detailBackTarget === 'language') {
+    goLanguage();
+  } else {
+    goHome();
+  }
+}
+
+function handleRingClick(id) {
+  if (id === 'language') {
+    goLanguage();
+    return;
+  }
+  if (id === 'english') {
+    detailBackTarget = 'language';
+    openDetail('english');
+    return;
+  }
+  if (id === 'work') {
+    goWork();
+    return;
+  }
+  detailBackTarget = 'home';
+  openDetail(id);
+}
+
+let currentDetail = null;
+function openDetail(id) {
+  currentDetail = id;
+  $('#screen-home').classList.remove('active');
+  $('#screen-language').classList.remove('active');
+  $('#screen-detail').classList.add('active');
+  $('#detail-body').scrollTop = 0;
+  const map = {
+    finance: ['理财', renderFinanceDetail],
+    english: ['英语', renderEnglishDetail],
+    bible: ['阅读', renderBibleDetail],
+    interests: ['兴趣', renderInterestDetail],
+    exercise: ['运动', renderExerciseDetail]
+  };
+  if (map[id]) {
+    $('#detail-title').textContent = map[id][0];
+    map[id][1]();
+  } else if (id.startsWith('custom-')) {
+    const rid = id.replace('custom-','');
+    const r = state.customRings.find(x => x.id === rid);
+    $('#detail-title').textContent = r ? r.label : '自定义';
+    renderCustomDetail(rid);
+  }
+}
+
+/* ========================================================
+   Language Sub-Screen
+======================================================== */
+function renderLanguage() {
+  const enPct = getEnglishPct();
+  const krPct = getKoreanPct();
+  const enColors = ringColors.english;
+  const krColors = ringColors.korean;
+
+  $('#lang-rings-row').innerHTML = `
+    <div class="lang-ring" onclick="handleRingClick('english')">
+      <div class="ring">
+        ${ringSVGLarge('lang-english', enPct, enColors.c1, enColors.c2, 130)}
+        <div class="ring-inner" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;">
+          <div class="ring-label" style="font-size:18px;">英语</div>
+          <div class="ring-pct" style="font-size:12px;">${enPct.toFixed(0)}%</div>
+        </div>
+      </div>
+      <div class="lang-ring-name">英语</div>
+      <div class="lang-ring-sub">已学 ${getEnglishLearnedCount()} / ${IELTS_BOOK.actualTotal} 词</div>
+    </div>
+    <div class="lang-ring" onclick="goKorean()">
+      <div class="ring">
+        ${ringSVGLarge('lang-korean', krPct, krColors.c1, krColors.c2, 130)}
+        <div class="ring-inner" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;">
+          <div class="ring-label" style="font-size:18px;">韩语</div>
+          <div class="ring-pct" style="font-size:12px;">${krPct.toFixed(0)}%</div>
+        </div>
+      </div>
+      <div class="lang-ring-name">韩语</div>
+      <div class="lang-ring-sub">已学 ${getKoreanLearnedCount()} / ${getKoreanTotalLessons()} 课</div>
+    </div>
+  `;
+
+  // Stats cards
+  const enLearned = getEnglishLearnedCount();
+  const enTotal = IELTS_BOOK.actualTotal;
+
+  $('#lang-stats').innerHTML = `
+    <div class="lang-stat-card" onclick="handleRingClick('english')">
+      <div class="flex-between">
+        <h3>英语 · 雅思词汇真经</h3>
+        <span class="arrow">›</span>
+      </div>
+      <div class="grid-3">
+        <div><div class="stat-label">已学单词</div><div class="stat-value">${enLearned}</div></div>
+        <div><div class="stat-label">总词数</div><div class="stat-value">${enTotal}</div></div>
+        <div><div class="stat-label">完成度</div><div class="stat-value">${enPct.toFixed(0)}%</div></div>
+      </div>
+    </div>
+    <div class="lang-stat-card" onclick="goKorean()">
+      <div class="flex-between">
+        <h3>韩语 · 首尔大学韩国语</h3>
+        <span class="arrow">›</span>
+      </div>
+      <div class="grid-3">
+        <div><div class="stat-label">已学课数</div><div class="stat-value">${getKoreanLearnedCount()}</div><div class="stat-sub">共 ${getKoreanTotalLessons()} 课</div></div>
+        <div><div class="stat-label">完成度</div><div class="stat-value">${krPct.toFixed(0)}%</div></div>
+        <div><div class="stat-label">剩余</div><div class="stat-value">${getKoreanTotalLessons() - getKoreanLearnedCount()}</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function getStreak(checkins) {
+  const sorted = checkins.sort();
+  const today = todayStr();
+  if (!sorted.includes(today)) return 0;
+  let streak = 1;
+  let d = new Date();
+  d.setDate(d.getDate()-1);
+  while (sorted.includes(d.toISOString().slice(0,10))) {
+    streak++;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+/* ========================================================
+   Korean Textbook Module — 首尔大学韩国语 1-2册
+======================================================== */
+const KR_BOOKS = [
+  {
+    id: 'snu1',
+    name: '首尔大学韩国语 · 第1册',
+    icon: '📖',
+    lessons: [
+      { title: '这是什么?', bv: '' },
+      { title: '这是表吗?', bv: '' },
+      { title: '您好!', bv: '' },
+      { title: '这里是什么地方?', bv: '' },
+      { title: '您去食堂吗?', bv: '' },
+      { title: '今天天气怎么样?', bv: '' },
+      { title: '今天是星期几?', bv: '' },
+      { title: '我的房间在3楼', bv: '' },
+      { title: '昨天干什么了?', bv: '' },
+      { title: '您从哪里来?', bv: '' },
+      { title: '是金老师家吗?', bv: '' },
+      { title: '这种苹果一个多少钱?', bv: 'BV1GZ4y1A7cm' },
+      { title: '您要什么?', bv: 'BV1tV411e7Nj' },
+      { title: '快走吧', bv: 'BV1RU4y187ab' },
+      { title: '乘公交车', bv: '' },
+      { title: '明天晚上忙吗?', bv: '' },
+      { title: '你家里有几口人?', bv: '' },
+      { title: '你喜欢棒球吗?', bv: '' },
+      { title: '昨天是我的生日', bv: '' },
+      { title: '去庆州旅游了', bv: '' },
+      { title: '想买一套衣服', bv: '' },
+      { title: '周末你打算干什么?', bv: '' },
+      { title: '感冒了', bv: '' },
+      { title: '您要点什么?', bv: '' },
+      { title: '我七点钟起床', bv: '' },
+      { title: '今天我来付茶钱', bv: '' },
+      { title: '寒假期间你要做什么?', bv: '' },
+      { title: '我想去书店', bv: '' },
+      { title: '请给我换成韩元', bv: '' },
+      { title: '是什么电影?', bv: '' },
+    ]
+  },
+  {
+    id: 'snu2',
+    name: '首尔大学韩国语 · 第2册',
+    icon: '📘',
+    lessons: [
+      { title: '很高兴认识大家', bv: '' },
+      { title: '因为感冒没来上课', bv: '' },
+      { title: '船运需要多长时间?', bv: '' },
+      { title: '你会读韩文吗?', bv: '' },
+      { title: '请你先别挂电话,等一下', bv: '' },
+      { title: '那本书好像太难了', bv: '' },
+      { title: '这是首尔最大的市场', bv: '' },
+      { title: '你知道教室在哪儿吗?', bv: '' },
+      { title: '我来报韩国语班', bv: '' },
+      { title: '新年早上要吃年糕汤', bv: 'BV1ev411878W' },
+      { title: '还不能说长句子', bv: '' },
+      { title: '第一书店怎么走?', bv: '' },
+      { title: '我家难找吧?', bv: '' },
+      { title: '我来韩国已经5个月了', bv: '' },
+      { title: '我给你便宜点儿,请以后再来', bv: '' },
+      { title: '请先直走,然后穿过地下通道', bv: '' },
+      { title: '这儿点菜', bv: '' },
+      { title: '请就考试仔细说明一下', bv: '' },
+      { title: '有时间的话,你干什么?', bv: '' },
+      { title: '我想预定去伦敦的机票', bv: '' },
+      { title: '请替我付公交车费吧', bv: '' },
+      { title: '很难打到车,怎么办呢?', bv: '' },
+      { title: '妹妹长得很像妈妈', bv: '' },
+      { title: '我想打扫完之后睡个午觉', bv: '' },
+      { title: '这条路不那么堵', bv: '' },
+      { title: '看过摔跤比赛吗?', bv: '' },
+      { title: '请给我看一下那边挂的衣服', bv: '' },
+      { title: '春日和暖', bv: '' },
+      { title: '我喜欢济州岛', bv: '' },
+      { title: '这种时候我觉得有点丢脸', bv: '' },
+      { title: '没找到寄宿家庭,很担心', bv: '' },
+      { title: '你要是得了第一的话就请客', bv: '' },
+      { title: '以前猫和老鼠住在同一间房子里', bv: '' },
+    ]
+  }
+];
+
+let krView = 'books'; // 'books' | 'lessons' | 'lesson'
+let krBookIdx = 0;
+let krLessonIdx = 0;
+
+function renderKorean() {
+  krView = 'books';
+  renderKrBooks();
+}
+
+function renderKrBooks() {
+  krView = 'books';
+  const totalLessons = KR_BOOKS.reduce((s,b) => s + b.lessons.length, 0);
+  const learnedCount = state.korean.learned ? state.korean.learned.length : 0;
+  const krPct = pct(learnedCount, totalLessons);
+
+  $('#kr-body').innerHTML = `
+    <div class="kr-progress-card">
+      <div class="kr-count">${learnedCount}<span>/${totalLessons}</span></div>
+      <div class="kr-label">已学课数</div>
+      <div class="kr-progress-bar"><div class="kr-progress-fill" style="width:${krPct}%"></div></div>
+    </div>
+    <div class="kr-book-list">
+      ${KR_BOOKS.map((b, i) => `
+        <div class="kr-book-card" onclick="renderKrLessons(${i})">
+          <div class="kr-book-card-top">
+            <div class="kr-book-icon">${b.icon}</div>
+            <div style="flex:1">
+              <div class="kr-book-name">${b.name}</div>
+              <div class="kr-book-meta">${b.lessons.length} 课 · 视频教学</div>
+            </div>
+            <span style="color:var(--ink-4);font-size:18px">›</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:12px;color:var(--ink-3);line-height:1.6">
+      📺 视频来源：B站 欧巴李韩语老师 免费课程<br>
+      部分课程配有视频播放器，其余可点击搜索观看
+    </div>
+  `;
+}
+
+function renderKrLessons(bookIdx) {
+  krView = 'lessons';
+  krBookIdx = bookIdx;
+  const book = KR_BOOKS[bookIdx];
+
+  $('#kr-body').innerHTML = `
+    <div class="wb-ch-header">
+      <div class="wb-ch-back" onclick="renderKrBooks()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:11px;height:11px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        返回
+      </div>
+      <div class="wb-ch-title">${book.name}</div>
+    </div>
+    <div class="kr-lesson-list">
+      ${book.lessons.map((l, i) => {
+        const isLearned = state.korean.learned && state.korean.learned.includes(book.id + '_' + i);
+        return `
+        <div class="kr-lesson-item" onclick="renderKrLesson(${bookIdx}, ${i})">
+          <div class="kr-lesson-num" style="${isLearned ? 'background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.15);color:#4ade80' : ''}">${isLearned ? '✓' : String(i+1).padStart(2,'0')}</div>
+          <div class="kr-lesson-info">
+            <div class="kr-lesson-name">第${i+1}课 · ${l.title}</div>
+          </div>
+          ${l.bv ? '<span style="font-size:10px;color:#f97316;padding:2px 6px;border:1px solid rgba(249,115,22,0.2);border-radius:4px">视频</span>' : ''}
+          <span class="kr-lesson-arrow">›</span>
+        </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderKrLesson(bookIdx, lessonIdx) {
+  krView = 'lesson';
+  krBookIdx = bookIdx;
+  krLessonIdx = lessonIdx;
+  const book = KR_BOOKS[bookIdx];
+  const lesson = book.lessons[lessonIdx];
+  const lessonKey = book.id + '_' + lessonIdx;
+  const isLearned = state.korean.learned && state.korean.learned.includes(lessonKey);
+
+  let videoHtml;
+  if (lesson.bv) {
+    videoHtml = `
+      <div class="kr-video-wrap">
+        <iframe src="https://player.bilibili.com/player.html?bvid=${lesson.bv}&page=1&high_quality=1&autoplay=0"
+          scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+      </div>
+    `;
+  } else {
+    const searchQuery = encodeURIComponent('首尔大学韩国语' + (bookIdx === 0 ? '1' : '2') + ' 第' + (lessonIdx+1) + '课 ' + lesson.title);
+    videoHtml = `
+      <a class="kr-video-search" href="https://search.bilibili.com/all?keyword=${searchQuery}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:18px;height:18px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        在B站搜索本课教学视频
+      </a>
+    `;
+  }
+
+  $('#kr-body').innerHTML = `
+    <div class="wb-ch-header">
+      <div class="wb-ch-back" onclick="renderKrLessons(${bookIdx})">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:11px;height:11px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        ${book.name}
+      </div>
+    </div>
+    <div style="margin-bottom:20px">
+      <div style="font-size:20px;font-weight:600;color:var(--ink)">第${lessonIdx+1}课 · ${lesson.title}</div>
+      <div style="font-size:12px;color:var(--ink-3);margin-top:4px">${book.name}</div>
+    </div>
+    ${videoHtml}
+    <div class="wb-fc-nav" style="margin-top:24px">
+      <button class="wb-fc-nav-btn" onclick="krLessonNav(-1)" ${lessonIdx===0?'disabled':''}>‹ 上一课</button>
+      <button class="wb-fc-mark ${isLearned?'marked':''}" onclick="toggleKrLesson('${lessonKey}')">
+        ${isLearned?'✓ 已掌握':'标记掌握'}
+      </button>
+      <button class="wb-fc-nav-btn" onclick="krLessonNav(1)" ${lessonIdx===book.lessons.length-1?'disabled':''}>下一课 ›</button>
+    </div>
+  `;
+}
+
+function krLessonNav(dir) {
+  const book = KR_BOOKS[krBookIdx];
+  const newIdx = krLessonIdx + dir;
+  if (newIdx >= 0 && newIdx < book.lessons.length) {
+    renderKrLesson(krBookIdx, newIdx);
+  }
+}
+
+function toggleKrLesson(key) {
+  if (!state.korean.learned) state.korean.learned = [];
+  const idx = state.korean.learned.indexOf(key);
+  if (idx >= 0) {
+    state.korean.learned.splice(idx, 1);
+    toast('已取消掌握');
+  } else {
+    state.korean.learned.push(key);
+    toast('已标记掌握');
+  }
+  saveState();
+  renderKrLesson(krBookIdx, krLessonIdx);
+  renderHome();
+}
+
+function getKoreanLearnedCount() {
+  const totalLessons = KR_BOOKS.reduce((s,b) => s + b.lessons.length, 0);
+  return state.korean.learned ? state.korean.learned.length : 0;
+}
+function getKoreanTotalLessons() {
+  return KR_BOOKS.reduce((s,b) => s + b.lessons.length, 0);
+}
+
+/* ========================================================
+   Finance Detail
+======================================================== */
+function renderFinanceDetail() {
+  $('#detail-body').innerHTML = `
+    <div class="tabs">
+      <button class="tab active" data-ftab="funds">基金</button>
+      <button class="tab" data-ftab="gold">伦敦金</button>
+      <button class="tab" data-ftab="nasdaq">纳指</button>
+    </div>
+    <div class="tab-panel active" id="fpanel-funds">${renderFinPanel('funds','¥')}</div>
+    <div class="tab-panel" id="fpanel-gold">${renderFinPanel('gold','$','oz')}</div>
+    <div class="tab-panel" id="fpanel-nasdaq">${renderFinPanel('nasdaq','$','份')}</div>
+  `;
+  bindFinTabs();
+  renderFinAll();
+}
+
+function renderFinPanel(type, prefix, unit) {
+  const isFunds = type === 'funds';
+  return `
+    <div class="grid-3">
+      <div class="card"><div class="stat-label">投入</div><div class="stat-value" id="${type}-cost">${prefix}0</div></div>
+      <div class="card"><div class="stat-label">市值</div><div class="stat-value" id="${type}-value">${prefix}0</div></div>
+      <div class="card"><div class="stat-label">收益</div><div class="stat-value" id="${type}-profit">${prefix}0</div><div class="stat-sub" id="${type}-pct">0%</div></div>
+    </div>
+    <div class="card mt-16"><div style="height:220px;position:relative"><canvas id="chart-${type}"></canvas></div></div>
+    <div class="flex-between mt-16 mb-16">
+      <div class="section-title" style="margin:0">交易记录</div>
+      <button class="btn btn-sm" onclick="openFinModal('${type}')">+ 记录</button>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table id="tbl-${type}"><thead><tr>${isFunds?'<th>日期</th><th>类型</th><th>名称</th><th>金额</th><th>操作</th>':'<th>日期</th><th>类型</th><th>数量</th><th>价格</th><th>金额</th><th>操作</th>'}</tr></thead><tbody></tbody></table></div></div>
+  `;
+}
+
+function bindFinTabs() {
+  $$('#screen-detail .tab').forEach(t => {
+    t.addEventListener('click', () => {
+      $$('#screen-detail .tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      $$('#screen-detail .tab-panel').forEach(p => p.classList.remove('active'));
+      $('#fpanel-' + t.dataset.ftab).classList.add('active');
+    });
+  });
+}
+
+function finCalc(type) {
+  if (type === 'funds') {
+    let buys=0, pnl=0;
+    state.finance.funds.forEach(t => { if(t.dir==='buy') buys+=t.amount; else pnl+=(t.pnl||0); });
+    return { cost: buys, value: buys, profit: pnl, txns: state.finance.funds };
+  }
+  let qty=0, cost=0, profit=0, curPrice=0;
+  const sorted = state.finance[type].slice().sort((a,b) => new Date(a.date)-new Date(b.date));
+  sorted.forEach(t => {
+    if (t.dir==='buy') { cost += t.qty*t.price; qty += t.qty; }
+    else { const avg=qty>0?cost/qty:0; profit += (t.price-avg)*t.qty; cost -= avg*t.qty; qty -= t.qty; }
+    curPrice = t.price;
+  });
+  return { cost, value: qty*curPrice, profit, qty, curPrice, txns: state.finance[type] };
+}
+
+let finCharts = {};
+function renderFinAll() {
+  ['funds','gold','nasdaq'].forEach(type => {
+    const d = finCalc(type);
+    const prefix = type==='funds'?'¥':'$';
+    if (type==='funds') {
+      let buys=0; d.txns.forEach(t=>{if(t.dir==='buy')buys+=t.amount});
+      $('#funds-cost').textContent = fmt(buys,prefix);
+      $('#funds-value').textContent = fmt(buys,prefix);
+      $('#funds-profit').textContent = fmt(d.profit,prefix);
+      $('#funds-pct').textContent = buys>0 ? (d.profit/buys*100).toFixed(2)+'%' : '0%';
+    } else {
+      $('#'+type+'-cost').textContent = fmt(Math.max(0,d.cost),prefix);
+      $('#'+type+'-value').textContent = fmt(Math.max(0,d.value),prefix);
+      $('#'+type+'-profit').textContent = fmt(d.profit,prefix);
+      $('#'+type+'-pct').textContent = (d.cost>0?(d.profit/d.cost*100):0).toFixed(2)+'%';
+    }
+    renderFinTable(type);
+    renderFinChart(type);
+  });
+}
+
+function renderFinTable(type) {
+  const tbody = $('#tbl-'+type+' tbody');
+  const txns = state.finance[type];
+  if (!txns.length) { tbody.innerHTML = `<tr><td colspan="99" style="text-align:center;padding:28px;color:var(--ink-4)">暂无记录</td></tr>`; return; }
+  tbody.innerHTML = txns.slice().reverse().map(t => {
+    if (type==='funds') return `<tr><td>${fmtDate(t.date)}</td><td>${t.dir==='buy'?'买入':'卖出'}</td><td style="font-family:var(--font)">${t.name||'基金'}</td><td>${fmt(t.amount,'¥')}</td><td class="actions"><button class="btn-ghost" onclick="delFin('${type}','${t.id}')">删除</button></td></tr>`;
+    return `<tr><td>${fmtDate(t.date)}</td><td>${t.dir==='buy'?'买入':'卖出'}</td><td>${t.qty}</td><td>${fmt(t.price,'$')}</td><td>${fmt(t.qty*t.price,'$')}</td><td class="actions"><button class="btn-ghost" onclick="delFin('${type}','${t.id}')">删除</button></td></tr>`;
+  }).join('');
+}
+
+function renderFinChart(type) {
+  const ctx = document.getElementById('chart-'+type);
+  if (!ctx) return;
+  const txns = state.finance[type];
+  let labels=[], data=[];
+  if (type==='funds') {
+    let cum=0; txns.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(t=>{cum+=(t.dir==='sell'?(t.pnl||0):0); labels.push(fmtDate(t.date)); data.push(cum);});
+  } else {
+    let cum=0, qty=0, cost=0; txns.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(t=>{
+      if(t.dir==='buy'){cost+=t.qty*t.price;qty+=t.qty;}else{const avg=qty>0?cost/qty:0;cum+=(t.price-avg)*t.qty;cost-=avg*t.qty;qty-=t.qty;}
+      labels.push(fmtDate(t.date)); data.push(cum);
+    });
+  }
+  if (!labels.length) { labels=['暂无']; data=[0]; }
+  if (finCharts[type]) finCharts[type].destroy();
+  finCharts[type] = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{ data, borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.1)', fill: true, tension: 0.3, pointRadius: 2, borderWidth: 2, pointBackgroundColor: '#8b5cf6' }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#555568', font: { size: 10 } } }, y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#555568', font: { size: 10 } } } } }
+  });
+}
+
+function delFin(type,id) { state.finance[type]=state.finance[type].filter(t=>t.id!==id); saveState(); renderFinAll(); renderHome(); toast('已删除'); }
+function openFinModal(type) {
+  const isFunds = type==='funds';
+  $('#modal-box').innerHTML = `
+    <h3>${{funds:'基金',gold:'伦敦金',nasdaq:'纳指'}[type]}</h3>
+    <div class="field"><label>日期</label><input type="date" id="fm-date" value="${todayStr()}"></div>
+    <div class="field"><label>方向</label><select id="fm-dir"><option value="buy">买入</option><option value="sell">卖出</option></select></div>
+    ${isFunds?`
+      <div class="field"><label>名称</label><input type="text" id="fm-name" placeholder="基金名称"></div>
+      <div class="field"><label>金额（¥）</label><input type="number" id="fm-amount" step="0.01"></div>
+      <div class="field" id="fm-pnl-wrap" style="display:none"><label>本次收益（¥）</label><input type="number" id="fm-pnl" step="0.01" placeholder="卖出时填写"></div>
+    `:`
+      <div class="field"><label>数量</label><input type="number" id="fm-qty" step="0.001"></div>
+      <div class="field"><label>价格（$）</label><input type="number" id="fm-price" step="0.01"></div>
+    `}
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn" onclick="saveFin('${type}')">保存</button></div>
+  `;
+  $('#modal-overlay').classList.add('show');
+  if (isFunds) $('#fm-dir').addEventListener('change', e => { $('#fm-pnl-wrap').style.display = e.target.value==='sell'?'block':'none'; });
+}
+function saveFin(type) {
+  const date=$('#fm-date').value, dir=$('#fm-dir').value;
+  if (type==='funds') {
+    const amount=parseFloat($('#fm-amount').value); if(!amount||amount<=0){toast('请输入金额');return;}
+    state.finance.funds.push({id:uid(),date,dir,amount,name:$('#fm-name').value||'基金',pnl:dir==='sell'?(parseFloat($('#fm-pnl').value)||0):0});
+  } else {
+    const qty=parseFloat($('#fm-qty').value), price=parseFloat($('#fm-price').value); if(!qty||!price){toast('请输入数据');return;}
+    state.finance[type].push({id:uid(),date,dir,qty,price});
+  }
+  saveState(); closeModal(); renderFinAll(); renderHome(); toast('已记录');
+}
+
+/* ========================================================
+   English Detail — Word Book System
+======================================================== */
+let engView = 'chapters'; // 'chapters' | 'study'
+let engStudyCh = 0;    // current chapter index for study
+let engStudyIdx = 0;   // current word index within chapter
+let engStudyFlipped = false;
+
+function getEngBookProgress(bookId) {
+  if (!state.english.bookProgress[bookId]) state.english.bookProgress[bookId] = { learned: [] };
+  return state.english.bookProgress[bookId];
+}
+
+function getChLearnedCount(bookId, chIdx) {
+  const bp = getEngBookProgress(bookId);
+  const ch = IELTS_BOOK.chapters[chIdx];
+  if (!ch) return 0;
+  return ch.words.filter(w => bp.learned.includes(w[0])).length;
+}
+
+function renderEnglishDetail() {
+  engView = 'chapters';
+  renderEngChapters();
+}
+
+function renderEngBooks() {
+  const bp = getEngBookProgress(IELTS_BOOK.id);
+  const learned = bp.learned.length;
+  const total = IELTS_BOOK.actualTotal;
+  const bookPct = pct(learned, total);
+
+  $('#detail-body').innerHTML = `
+    <div class="wb-list">
+      <div class="wb-card" onclick="renderEngChapters()">
+        <div class="wb-card-top">
+          <div class="wb-card-info">
+            <div class="wb-card-icon">📖</div>
+            <div>
+              <div class="wb-card-name">${IELTS_BOOK.name}</div>
+              <div class="wb-card-meta">${total}词 · 22章 · 已学 ${learned}</div>
+            </div>
+          </div>
+          <button class="wb-add-btn" onclick="event.stopPropagation();toast('后续支持添加更多词书')">+</button>
+        </div>
+        <div class="wb-progress-row">
+          <div class="wb-progress-track"><div class="wb-progress-fill" style="width:${bookPct}%"></div></div>
+          <div class="wb-progress-text">${bookPct.toFixed(0)}%</div>
+        </div>
+        <button class="wb-start-btn" onclick="event.stopPropagation();renderEngChapters()">
+          开始学习
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:16px;height:16px"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderEngChapters() {
+  engView = 'chapters';
+  const bp = getEngBookProgress(IELTS_BOOK.id);
+
+  let html = `
+    <div class="wb-ch-header">
+      <div class="wb-ch-back" onclick="goLanguage()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:16px;height:16px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        返回
+      </div>
+      <div class="wb-ch-title">${IELTS_BOOK.name}</div>
+    </div>
+    <div class="wb-ch-list">
+  `;
+
+  IELTS_BOOK.chapters.forEach((ch, i) => {
+    const chLearned = getChLearnedCount(IELTS_BOOK.id, i);
+    const chPct = pct(chLearned, ch.wordCount);
+    html += `
+      <div class="wb-ch-item" onclick="startEngStudy(${i})">
+        <div class="wb-ch-num">${String(i+1).padStart(2,'0')}</div>
+        <div class="wb-ch-info">
+          <div class="wb-ch-name">Chapter ${i+1} · ${ch.title}</div>
+          <div class="wb-ch-meta">${chLearned} / ${ch.wordCount} 词</div>
+        </div>
+        <div class="wb-ch-bar"><div class="wb-ch-bar-fill" style="width:${chPct}%"></div></div>
+        <span class="wb-ch-arrow">›</span>
+      </div>
+    `;
+  });
+
+  html += '</div>';
+  $('#detail-body').innerHTML = html;
+}
+
+function startEngStudy(chIdx) {
+  engView = 'study';
+  engStudyCh = chIdx;
+  engStudyIdx = 0;
+  renderEngStudy();
+}
+
+function renderEngStudy() {
+  const ch = IELTS_BOOK.chapters[engStudyCh];
+  if (!ch) return;
+  const bp = getEngBookProgress(IELTS_BOOK.id);
+  const word = ch.words[engStudyIdx];
+  if (!word) return;
+  const isLearned = bp.learned.includes(word[0]);
+  const chLearned = getChLearnedCount(IELTS_BOOK.id, engStudyCh);
+  const progress = pct(engStudyIdx + 1, ch.wordCount);
+
+  $('#detail-body').innerHTML = `
+    <div class="wb-study-header">
+      <div class="wb-study-back" onclick="renderEngChapters()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:6px;height:6px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Chapter ${engStudyCh+1} · ${ch.title}
+      </div>
+      <div class="wb-study-progress">${engStudyIdx+1} / ${ch.wordCount}</div>
+    </div>
+    <div class="wb-study-bar"><div class="wb-study-bar-fill" style="width:${progress}%"></div></div>
+    <div class="wb-flashcard">
+      <div class="wb-fc-word">${word[0]}</div>
+      <div class="wb-fc-phonetic">${word[1]}</div>
+      <div class="wb-fc-meaning">${word[2]}</div>
+      <button class="wb-fc-speak" onclick="speakEnglish('${word[0].replace(/'/g,"\\'")}')" aria-label="发音">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+    </div>
+    <div class="wb-fc-nav">
+      <button class="wb-fc-nav-btn" onclick="engPrev()" ${engStudyIdx===0?'disabled':''}>‹ 上一个</button>
+      <button class="wb-fc-mark ${isLearned?'marked':''}" onclick="toggleEngLearned('${word[0].replace(/'/g,"\\'")}')">
+        ${isLearned?'✓ 已掌握':'标记掌握'}
+      </button>
+      <button class="wb-fc-nav-btn" onclick="engNext()" ${engStudyIdx===ch.wordCount-1?'disabled':''}>下一个 ›</button>
+    </div>
+    <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--ink-4);font-family:var(--mono)">
+      本章已掌握 ${chLearned} / ${ch.wordCount}
+    </div>
+  `;
+}
+
+function flipEngCard() {
+  engStudyFlipped = !engStudyFlipped;
+  const card = $('.wb-flashcard');
+  if (card) card.classList.toggle('flipped');
+}
+
+function speakEnglish(word) {
+  ttsSpeak(word, 'en-US', 0.85);
+}
+
+function engPrev() {
+  if (engStudyIdx > 0) {
+    engStudyIdx--;
+    renderEngStudy();
+  }
+}
+
+function engNext() {
+  const ch = IELTS_BOOK.chapters[engStudyCh];
+  if (engStudyIdx < ch.wordCount - 1) {
+    engStudyIdx++;
+    renderEngStudy();
+  }
+}
+
+function toggleEngLearned(word) {
+  const bp = getEngBookProgress(IELTS_BOOK.id);
+  const idx = bp.learned.indexOf(word);
+  if (idx >= 0) {
+    bp.learned.splice(idx, 1);
+    toast('已取消掌握');
+  } else {
+    bp.learned.push(word);
+    toast('已标记掌握');
+  }
+  saveState();
+  renderEngStudy();
+  renderHome();
+}
+
+function checkinToday(cat) { toggleCheckin(cat, todayStr()); }
+function toggleCheckin(cat, ds) {
+  const arr = state[cat].checkins;
+  const idx = arr.indexOf(ds);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(ds);
+  saveState();
+  renderHome();
+  toast(idx>=0?'已取消':'已打卡');
+}
+
+/* ========================================================
+   Generic Item-List Detail (阅读 / 兴趣 / 运动)
+======================================================== */
+function getItemList(cat) {
+  if (cat === 'interests') return state.interests;
+  if (!state[cat].items) state[cat].items = [];
+  return state[cat].items;
+}
+
+function renderItemDetail(cat, title) {
+  const items = getItemList(cat);
+  const listHtml = items.length ? items.map(it => {
+    return `<div class="interest-item">
+      <div class="interest-info">
+        <div class="interest-name">${it.name}</div>
+        ${it.purpose ? `<div class="interest-purpose">${it.purpose}</div>` : ''}
+        ${it.note ? `<div class="interest-meta">备注：${it.note}</div>` : ''}
+        <div class="interest-meta">当前进度：${it.progress||0}%</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:10px;flex-shrink:0">
+        ${it.time ? `<span class="badge">${it.time}</span>` : ''}
+        <div style="display:flex;gap:6px">
+          <button class="item-icon-btn" onclick="addListItemProgress('${cat}','${it.id}')" title="增加进度"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <button class="item-icon-btn danger" onclick="delListItem('${cat}','${it.id}')" title="删除"><svg width="16" height="16" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M4 4v8.5h6V4M5.5 6v4M8.5 6v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty-state"><p>还没有项目<br>点击添加</p></div>';
+  $('#detail-body').innerHTML = `
+    <div class="flex-between mb-16"><div class="section-title" style="margin:0">${title}</div><button class="btn btn-sm" onclick="openListItemModal('${cat}')">+ 添加</button></div>
+    <div class="card" id="${cat}-item-list">${listHtml}</div>
+  `;
+}
+
+function renderItemList(cat) {
+  const list = $(`#${cat}-item-list`);
+  if (!list) return;
+  const items = getItemList(cat);
+  if (!items.length) { list.innerHTML = '<div class="empty-state"><p>还没有项目<br>点击添加</p></div>'; return; }
+  list.innerHTML = items.map(it => {
+    return `<div class="interest-item">
+      <div class="interest-info">
+        <div class="interest-name">${it.name}</div>
+        ${it.purpose ? `<div class="interest-purpose">${it.purpose}</div>` : ''}
+        ${it.note ? `<div class="interest-meta">备注：${it.note}</div>` : ''}
+        <div class="interest-meta">当前进度：${it.progress||0}%</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:10px;flex-shrink:0">
+        ${it.time ? `<span class="badge">${it.time}</span>` : ''}
+        <div style="display:flex;gap:6px">
+          <button class="item-icon-btn" onclick="addListItemProgress('${cat}','${it.id}')" title="增加进度"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <button class="item-icon-btn danger" onclick="delListItem('${cat}','${it.id}')" title="删除"><svg width="16" height="16" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M4 4v8.5h6V4M5.5 6v4M8.5 6v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openListItemModal(cat) {
+  $('#modal-box').innerHTML = `
+    <h3>添加项目</h3>
+    <div class="field"><label>名称</label><input type="text" id="im-name" placeholder=""></div>
+    <div class="field"><label>目的</label><input type="text" id="im-purpose" placeholder=""></div>
+    <div class="field"><label>备注</label><input type="text" id="im-note" placeholder="可选"></div>
+    <div class="grid-2"><div class="field"><label>当前进度 (%)</label><input type="number" id="im-progress" value="0" min="0" max="100"></div><div class="field"><label>时间</label><input type="text" id="im-time" placeholder=""></div></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn" onclick="saveListItem('${cat}')">保存</button></div>
+  `;
+  $('#modal-overlay').classList.add('show');
+}
+
+function saveListItem(cat) {
+  const name = $('#im-name').value.trim();
+  if (!name) { toast('请输入名称'); return; }
+  getItemList(cat).push({id:uid(),name,purpose:$('#im-purpose').value.trim(),note:$('#im-note').value.trim(),progress:Math.min(100,Math.max(0,parseFloat($('#im-progress').value)||0)),time:$('#im-time').value.trim()});
+  saveState(); closeModal(); renderItemList(cat); renderHome(); toast('已添加');
+}
+
+function addListItemProgress(cat, id) {
+  const it = getItemList(cat).find(x => x.id === id);
+  if (!it) return;
+  $('#modal-box').innerHTML = `<h3>${it.name}</h3><div class="field"><label>当前进度: ${it.progress||0}%　增加量 (%)</label><input type="number" id="ap-val" step="1"></div><div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn" onclick="doAddListItemProgress('${cat}','${id}')">确认</button></div>`;
+  $('#modal-overlay').classList.add('show');
+}
+
+function doAddListItemProgress(cat, id) {
+  const v = parseFloat($('#ap-val').value);
+  if (!v) return;
+  const it = getItemList(cat).find(x => x.id === id);
+  if (!it) return;
+  it.progress = Math.min(100, Math.max(0, (it.progress||0) + v));
+  saveState(); closeModal(); renderItemList(cat); renderHome(); toast('已更新');
+}
+
+function delListItem(cat, id) {
+  const items = getItemList(cat);
+  const idx = items.findIndex(x => x.id === id);
+  if (idx >= 0) items.splice(idx, 1);
+  saveState(); renderItemList(cat); renderHome(); toast('已删除');
+}
+
+/* ========================================================
+   Bible (阅读) Detail
+======================================================== */
+function renderBibleDetail() { renderItemDetail('bible', '阅读项目'); }
+
+/* ========================================================
+   Interest Detail
+======================================================== */
+function renderInterestDetail() { renderItemDetail('interests', '兴趣项目'); }
+
+/* ========================================================
+   Exercise (运动) Detail
+======================================================== */
+function renderExerciseDetail() { renderItemDetail('exercise', '运动项目'); }
+
+/* ========================================================
+   Schedule Detail
+======================================================== */
+let schedMonth = new Date();
+function renderScheduleDetail() {
+  $('#detail-body').innerHTML = `
+    <div class="flex-between mb-16">
+      <div class="flex-between" style="gap:8px">
+        <button class="btn-ghost" onclick="changeMonth(-1)">‹</button>
+        <span id="sched-month-label" style="font-weight:600;min-width:120px;text-align:center"></span>
+        <button class="btn-ghost" onclick="changeMonth(1)">›</button>
+      </div>
+      <button class="btn btn-sm" onclick="openSchedule()">+ 日程</button>
+    </div>
+    <div class="sched-cal" id="sched-cal"></div>
+    <div class="card" id="sched-detail" style="display:none"></div>
+  `;
+  renderSchedule();
+}
+function renderSchedule() {
+  const y=schedMonth.getFullYear(), m=schedMonth.getMonth();
+  $('#sched-month-label').textContent=`${y}年${m+1}月`;
+  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(), prevDays=new Date(y,m,0).getDate(), today=todayStr();
+  const heads=['日','一','二','三','四','五','六'];
+  let html='';
+  heads.forEach(h=>html+=`<div class="sched-day-head">${h}</div>`);
+  for(let i=first-1;i>=0;i--) html+=`<div class="sched-cell other-month"><div class="sched-date">${prevDays-i}</div></div>`;
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const items=state.schedule.filter(s=>s.date===ds);
+    html+=`<div class="sched-cell ${ds===today?'today':''}" onclick="showDay('${ds}')"><div class="sched-date">${d}</div>${items.map(()=>'<span class="sched-dot"></span>').join('')}</div>`;
+  }
+  const rem=(7-(first+days)%7)%7;
+  for(let i=1;i<=rem;i++) html+=`<div class="sched-cell other-month"><div class="sched-date">${i}</div></div>`;
+  $('#sched-cal').innerHTML=html;
+}
+function changeMonth(dir){schedMonth.setMonth(schedMonth.getMonth()+dir);renderSchedule();}
+function showDay(ds){
+  const items=state.schedule.filter(s=>s.date===ds);
+  $('#sched-detail').style.display='block';
+  $('#sched-detail').innerHTML=`<div class="section-title" style="margin-top:0">${ds} 日程</div>`+ (items.length?items.map(s=>`<div class="interest-item"><div class="interest-info"><div class="interest-name">${s.title}</div>${s.time?`<div class="interest-meta">${s.time}</div>`:''}</div><button class="item-icon-btn danger" onclick="delSchedule('${s.id}')" title="删除"><svg width="16" height="16" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M4 4v8.5h6V4M5.5 6v4M8.5 6v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`).join(''):'<div style="color:var(--ink-3);padding:12px 0">暂无安排</div>');
+}
+function openSchedule() {
+  $('#modal-box').innerHTML = `
+    <h3>添加日程</h3>
+    <div class="field"><label>日期</label><input type="date" id="sc-date" value="${todayStr()}"></div>
+    <div class="field"><label>时间</label><input type="time" id="sc-time"></div>
+    <div class="field"><label>事项</label><input type="text" id="sc-title" placeholder="如：晨跑"></div>
+    <div class="field"><label>分类</label><select id="sc-cat"><option value="finance">理财</option><option value="english">语言</option><option value="bible">阅读</option><option value="exercise">运动</option><option value="other">其他</option></select></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn" onclick="saveSchedule()">保存</button></div>
+  `;
+  $('#modal-overlay').classList.add('show');
+}
+function saveSchedule() {
+  const title=$('#sc-title').value.trim(); if(!title){toast('请输入事项');return;}
+  state.schedule.push({id:uid(),date:$('#sc-date').value,time:$('#sc-time').value,title,cat:$('#sc-cat').value});
+  saveState(); closeModal(); renderSchedule(); toast('已添加');
+}
+function delSchedule(id){state.schedule=state.schedule.filter(s=>s.id!==id);saveState();renderSchedule();toast('已删除');}
+
+/* ========================================================
+   Add Menu (+) & Settings
+======================================================== */
+function openAddMenu() {
+  $('#modal-box').innerHTML = `
+    <h3>快速添加</h3>
+    <ul class="menu-list">
+      <li onclick="closeModal();openFinModal('funds')"><span>记录基金交易</span><span>›</span></li>
+      <li onclick="closeModal();handleRingClick('english')"><span>学习雅思词汇</span><span>›</span></li>
+      <li onclick="closeModal();goKorean()"><span>学习韩语教材</span><span>›</span></li>
+      <li onclick="closeModal();handleRingClick('bible')"><span>添加阅读项目</span><span>›</span></li>
+      <li onclick="closeModal();handleRingClick('exercise')"><span>添加运动项目</span><span>›</span></li>
+      <li onclick="closeModal();openSchedule()"><span>添加日程</span><span>›</span></li>
+    </ul>
+  `;
+  $('#modal-overlay').classList.add('show');
+}
+
+function openSettings() {
+  $('#modal-box').innerHTML = `
+    <h3>设置</h3>
+    <div class="field"><label>理财目标（¥）</label><input type="number" id="set-fin" value="${state.profile.finTarget}"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn" onclick="saveSettings()">保存</button></div>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
+      <button class="btn-ghost" onclick="clearAllData()" style="color:#f87171;width:100%;text-align:left">清空所有数据</button>
+    </div>
+  `;
+  $('#modal-overlay').classList.add('show');
+}
+function saveSettings() {
+  state.profile.finTarget=parseFloat($('#set-fin').value)||0;
+  saveState(); closeModal(); renderHome(); toast('已保存');
+}
+function clearAllData() {
+  if(!confirm('确定清空所有数据？此操作不可恢复。')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = loadState();
+  closeModal(); renderHome(); toast('数据已清空');
+}
+
+/* ========================================================
+   Custom Rings
+======================================================== */
+function renderCustomDetail(id) {
+  $('#detail-body').innerHTML = `<div class="empty-state"><p>自定义板块<br>可在设置中配置</p></div>`;
+}
+
+/* ========================================================
+   Modal & Init
+======================================================== */
+function closeModal() { $('#modal-overlay').classList.remove('show'); }
+$('#modal-overlay').addEventListener('click', e => { if(e.target===$('#modal-overlay')) closeModal(); });
+
+/* ========================================================
+   Banner Init
+======================================================== */
+function initBanner() {
+  const banner = $('#banner-overlay');
+  if (!banner) return;
+  // Play TTS "welcome to be yourself"
+  setTimeout(() => {
+    if ('speechSynthesis' in window) {
+      ttsSpeak('welcome to be yourself', 'en-US', 0.9);
+    }
+  }, 200);
+  // Hide banner after animation (1s display + 0.6s fade = 1.6s)
+  setTimeout(() => {
+    banner.classList.add('hidden');
+  }, 1600);
+}
+
+/* ========================================================
+   Workbench Module — 公主的聚焦
+======================================================== */
+
+// --- Navigation ---
+const WB_TABS = [
+  { id: 'home', label: '首页', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V9.5z"/></svg>' },
+  { id: 'projects', label: '项目', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>' },
+  { id: 'calc', label: '计算', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M12 10h2M16 10h.01M8 14h2M12 14h2M16 14h.01M8 18h2M12 18h2M16 18h.01"/></svg>' },
+  { id: 'translate', label: '翻译', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7M7.5 5v2c0 3-2 5-4.5 6M5 9c0 2 2 4 4.5 4M13 19l4-9 4 9M14.5 16h5"/></svg>' },
+  { id: 'review', label: '复盘', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2"/></svg>' },
+  { id: 'desire', label: '欲望', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' },
+];
+let wbCurrentTab = 'home';
+
+function renderWorkbench(tab) {
+  wbCurrentTab = tab || 'home';
+  const navHtml = WB_TABS.map(t => `<div class="wb-nav-item ${t.id===wbCurrentTab?'active':''}" onclick="renderWorkbench('${t.id}')">${t.icon}<span>${t.label}</span></div>`).join('')
+    + (state.work.customTabs||[]).map(t => `<div class="wb-nav-item ${t.id===wbCurrentTab?'active':''}" onclick="renderWorkbench('${t.id}')"><span>${t.name}</span></div>`).join('');
+  $('#wb-nav').innerHTML = navHtml;
+  const fns = { home: renderWbHome, projects: ()=>renderWbMindmap('projects','项目'), calc: renderWbCalc, translate: renderWbTranslate, review: renderWbReview, desire: renderWbDesire };
+  if (fns[wbCurrentTab]) fns[wbCurrentTab]();
+  else renderWbCustom(wbCurrentTab);
+  renderHome();
+}
+
+// --- Home Tab ---
+let wbCalMonth = new Date();
+function renderWbHome() {
+  const today = todayStr();
+  const notes = (state.work.notes||[]).filter(n => n.date === today);
+  const blockers = (state.work.blockers||[]).filter(n => n.date === today);
+  $('#wb-content').innerHTML = `
+    <div class="wb-home-grid">
+      <div>
+        <div class="wb-text-block" style="margin-bottom:20px">
+          <div class="wb-text-label">你想记录什么？</div>
+          <textarea class="wb-text-input" id="wb-note-input" placeholder="点击输入..." onblur="saveWbNote()"></textarea>
+          <div class="wb-text-list">${notes.map(n=>`<div class="wb-text-item"><span class="ti-date">${n.date.slice(5)}</span>${escHtml(n.text)}</div>`).join('')}</div>
+        </div>
+        <div class="wb-text-block">
+          <div class="wb-text-label">你被什么卡住？</div>
+          <textarea class="wb-text-input" id="wb-blocker-input" placeholder="点击输入..." onblur="saveWbBlocker()"></textarea>
+          <div class="wb-text-list">${blockers.map(n=>`<div class="wb-text-item"><span class="ti-date">${n.date.slice(5)}</span>${escHtml(n.text)}</div>`).join('')}</div>
+        </div>
+      </div>
+      <div class="wb-cal-block">
+        <div class="wb-cal-header">
+          <span class="wb-cal-nav" onclick="wbCalPrev()">‹</span>
+          <span class="wb-cal-title" id="wb-cal-title"></span>
+          <span class="wb-cal-nav" onclick="wbCalNext()">›</span>
+        </div>
+        <div class="wb-cal-grid" id="wb-cal-grid"></div>
+      </div>
+    </div>`;
+  renderWbCalendar();
+}
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function saveWbNote() {
+  const v = ($('#wb-note-input')||{}).value; if(!v||!v.trim())return;
+  state.work.notes.push({id:uid(),date:todayStr(),text:v.trim()}); saveState(); renderWbHome();
+}
+function saveWbBlocker() {
+  const v = ($('#wb-blocker-input')||{}).value; if(!v||!v.trim())return;
+  state.work.blockers.push({id:uid(),date:todayStr(),text:v.trim()}); saveState(); renderWbHome();
+}
+function renderWbCalendar() {
+  const y=wbCalMonth.getFullYear(), m=wbCalMonth.getMonth();
+  const el = $('#wb-cal-title'); if(el) el.textContent = `${y}年${m+1}月`;
+  const grid = $('#wb-cal-grid'); if(!grid) return;
+  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(), prevDays=new Date(y,m,0).getDate(), today=todayStr();
+  const dows=['日','一','二','三','四','五','六'];
+  let html=dows.map(d=>`<div class="wb-cal-dow">${d}</div>`).join('');
+  for(let i=first-1;i>=0;i--) html+=`<div class="wb-cal-day other-month">${prevDays-i}</div>`;
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hasEvt=(state.work.notes||[]).some(n=>n.date===ds)||(state.work.blockers||[]).some(n=>n.date===ds)||state.schedule.some(s=>s.date===ds);
+    html+=`<div class="wb-cal-day ${ds===today?'today':''} ${hasEvt?'has-event':''}">${d}</div>`;
+  }
+  const rem=(7-(first+days)%7)%7;
+  for(let i=1;i<=rem;i++) html+=`<div class="wb-cal-day other-month">${i}</div>`;
+  grid.innerHTML=html;
+}
+function wbCalPrev(){wbCalMonth.setMonth(wbCalMonth.getMonth()-1);renderWbCalendar();}
+function wbCalNext(){wbCalMonth.setMonth(wbCalMonth.getMonth()+1);renderWbCalendar();}
+
+// --- Review 3-Column Board ---
+function ensureReviewData() {
+  if(!state.work.reviewColumns) {
+    state.work.reviewColumns = { todo: [], process: [], result: [] };
+    saveState();
+  }
+  return state.work.reviewColumns;
+}
+function renderWbReview() {
+  ensureReviewData();
+  const cols = state.work.reviewColumns;
+  const colDefs = [
+    { key:'todo', label:'去做', dot:'#3b82f6', hint:'计划要做的事...' },
+    { key:'process', label:'过程', dot:'#f59e0b', hint:'正在进行的事...' },
+    { key:'result', label:'结果', dot:'#10b981', hint:'已完成的事...' },
+  ];
+  $('#wb-content').innerHTML = `
+    <div style="font-size:16px;font-weight:600;color:#1a1a1a;margin-bottom:16px">复盘</div>
+    <div class="review-grid" id="review-grid">
+      ${colDefs.map(c=>`
+        <div class="review-col">
+          <div class="review-col-header">
+            <span class="review-col-dot" style="background:${c.dot}"></span>
+            <span>${c.label}</span>
+            <span class="review-col-count">${(cols[c.key]||[]).length}</span>
+          </div>
+          <div class="review-col-body" id="review-body-${c.key}">
+            ${(cols[c.key]||[]).map((it,i)=>`
+              <div class="review-item">
+                <span class="review-item-text">${escHtml(it.text)}</span>
+                <button class="review-item-del" onclick="deleteReviewItem('${c.key}',${i})" title="删除">×</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="review-add-bar">
+            <input class="review-add-input" id="review-add-${c.key}" placeholder="${c.hint}" onkeydown="if(event.key==='Enter')addReviewItem('${c.key}')">
+            <button class="review-add-btn" onclick="addReviewItem('${c.key}')">添加</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+function addReviewItem(colKey) {
+  const inp = document.getElementById('review-add-'+colKey);
+  if(!inp) return;
+  const text = inp.value.trim();
+  if(!text) return;
+  ensureReviewData();
+  state.work.reviewColumns[colKey].push({ id: uid(), text, date: todayStr() });
+  saveState(); inp.value = '';
+  renderWbReview();
+}
+function deleteReviewItem(colKey, idx) {
+  ensureReviewData();
+  state.work.reviewColumns[colKey].splice(idx, 1);
+  saveState();
+  renderWbReview();
+}
+
+// --- Mind Map (Projects) ---
+function ensureMmTree(type, title) {
+  if(!state.work[type]) { state.work[type]={id:uid(),text:title,children:[]}; saveState(); }
+  return state.work[type];
+}
+function findMmNode(type, nodeId) {
+  const tree = state.work[type]; if(!tree) return null;
+  function search(n){ if(n.id===nodeId) return n; if(n.children) for(const c of n.children){const f=search(c); if(f)return f;} return null; }
+  return search(tree);
+}
+function findMmParent(type, nodeId) {
+  const tree = state.work[type]; if(!tree) return null;
+  function search(n){ if(n.children) for(const c of n.children){ if(c.id===nodeId) return n; const f=search(c); if(f)return f; } return null; }
+  return search(tree);
+}
+function renderWbMindmap(type, title) {
+  ensureMmTree(type, title);
+  $('#wb-content').innerHTML = `<div class="wb-mindmap"><div class="wb-mm-toolbar"><span style="font-size:16px;font-weight:600;color:#1a1a1a">${title} · 思维导图</span><span style="font-size:12px;color:#aaa;margin-left:12px">点击节点编辑 · 悬停显示操作</span></div><div id="wb-mm-tree"></div></div>`;
+  renderMmTree(type);
+}
+function renderMmTree(type) {
+  const tree = state.work[type]; const c=$('#wb-mm-tree'); if(!c||!tree) return;
+  c.innerHTML = renderMmNode(type, tree, true);
+}
+function renderMmNode(type, node, isRoot) {
+  const children = node.children || [];
+  let html = `<div class="wb-mm-row"><div class="wb-mm-node ${isRoot?'root':''}" data-id="${node.id}" onclick="editMmNode('${type}','${node.id}')">${escHtml(node.text)}</div><div class="wb-mm-actions"><button class="wb-mm-act" onclick="event.stopPropagation();addChildMmNode('${type}','${node.id}')" title="添加子节点">+</button>`;
+  if(!isRoot) html += `<button class="wb-mm-act danger" onclick="event.stopPropagation();deleteMmNode('${type}','${node.id}')" title="删除">×</button>`;
+  html += `</div>`;
+  if(children.length){ html += `<div class="wb-mm-children">`; children.forEach(ch=>{ html += renderMmNode(type, ch, false); }); html += `</div>`; }
+  html += `</div>`;
+  return html;
+}
+function editMmNode(type, nodeId) {
+  const node = findMmNode(type, nodeId); if(!node) return;
+  const el = document.querySelector(`.wb-mm-node[data-id="${nodeId}"]`); if(!el) return;
+  el.classList.add('editing');
+  el.innerHTML = `<input type="text" value="${escHtml(node.text)}" onblur="saveMmEdit('${type}','${nodeId}',this.value)" onkeydown="if(event.key==='Enter')this.blur()">`;
+  const inp = el.querySelector('input'); inp.focus(); inp.select();
+}
+function saveMmEdit(type, nodeId, text) {
+  const node = findMmNode(type, nodeId); if(!node) return;
+  node.text = text.trim() || '未命名'; saveState(); renderMmTree(type);
+}
+function addChildMmNode(type, parentId) {
+  const p = findMmNode(type, parentId); if(!p) return;
+  if(!p.children) p.children = [];
+  p.children.push({id:uid(), text:'新节点', children:[]});
+  saveState(); renderMmTree(type);
+}
+function deleteMmNode(type, nodeId) {
+  const tree = state.work[type]; if(!tree || tree.id===nodeId) return;
+  const p = findMmParent(type, nodeId); if(!p) return;
+  p.children = p.children.filter(c=>c.id!==nodeId);
+  saveState(); renderMmTree(type);
+}
+
+// --- Math ---
+function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function getMathPool() {
+  const add=[],sub=[],mul=[],div=[];
+  for(let a=1;a<=50;a++)for(let b=1;b<=50&&a+b<=100;b++)add.push({a,b,op:'+',ans:a+b});
+  for(let a=2;a<=100;a++)for(let b=1;b<a;b++)sub.push({a,b,op:'-',ans:a-b});
+  for(let a=2;a<=50;a++)for(let b=2;b<=9&&a*b<=100;b++)mul.push({a,b,op:'×',ans:a*b});
+  for(let a=2;a<=100;a++)for(let b=2;b<=9;b++)if(a%b===0)div.push({a,b,op:'÷',ans:a/b});
+  return {add,sub,mul,div};
+}
+function seededShuffle(arr,seed){const c=arr.slice();let s=seed;for(let i=c.length-1;i>0;i--){s=(s*16807)%2147483647;const j=Math.floor((s/2147483647)*(i+1));[c[i],c[j]]=[c[j],c[i]];}return c;}
+const MATH_POOL = getMathPool();
+const MATH_SHUFFLED = {
+  add: seededShuffle(MATH_POOL.add, 42),
+  sub: seededShuffle(MATH_POOL.sub, 137),
+  mul: seededShuffle(MATH_POOL.mul, 256),
+  div: seededShuffle(MATH_POOL.div, 314),
+};
+function getDailyMath(dateStr) {
+  const dayNum = Math.floor(new Date(dateStr).getTime()/86400000);
+  const slot = ((dayNum % 30) + 30) % 30;
+  const pick = (arr) => { const s=slot*25; return Array.from({length:25},(_,i)=>arr[(s+i)%arr.length]); };
+  return [...pick(MATH_SHUFFLED.add),...pick(MATH_SHUFFLED.sub),...pick(MATH_SHUFFLED.mul),...pick(MATH_SHUFFLED.div)];
+}
+let wbMathIdx = 0;
+let wbMathProblems = [];
+function renderWbCalc() {
+  const today = todayStr();
+  wbMathProblems = getDailyMath(today);
+  const hist = state.work.mathHistory[today] || { answers: {} };
+  const answered = Object.keys(hist.answers||{}).length;
+  const correct = Object.values(hist.answers||{}).filter(v=>v.correct).length;
+  // Find first unanswered question
+  let startIdx = 0;
+  for (let i = 0; i < wbMathProblems.length; i++) {
+    if (!hist.answers[i]) { startIdx = i; break; }
+    if (i === wbMathProblems.length - 1) startIdx = wbMathProblems.length; // all done
+  }
+  wbMathIdx = startIdx;
+  $('#wb-content').innerHTML = `
+    <div class="wb-math-header">
+      <div>
+        <div style="font-size:16px;font-weight:600;color:#1a1a1a">每日计算 · 100题</div>
+        <div class="wb-math-date">${today} · + − × ÷ 各25题 · 100以内</div>
+      </div>
+      <div class="wb-math-stats">已完成 ${answered}/100 · 正确 ${correct}</div>
+    </div>
+    <div class="wb-math-arena" id="wb-math-arena"></div>`;
+  renderMathCard();
+}
+
+function renderMathCard() {
+  const arena = $('#wb-math-arena'); if(!arena) return;
+  const today = todayStr();
+  const hist = state.work.mathHistory[today] || { answers: {} };
+  const answered = Object.keys(hist.answers||{}).length;
+  // All done
+  if (wbMathIdx >= wbMathProblems.length || answered >= 100) {
+    const correct = Object.values(hist.answers||{}).filter(v=>v.correct).length;
+    const wrongs = Object.entries(hist.answers||{}).filter(([k,v])=>!v.correct).map(([k,v])=>{
+      const p = wbMathProblems[parseInt(k)]; return {p, v};
+    });
+    arena.innerHTML = `
+      <div class="wb-math-done">
+        <div class="wb-math-done-num">${correct}<span style="font-size:28px;color:#ccc">/100</span></div>
+        <div class="wb-math-done-label">正确 ${correct} · 错误 ${100-correct}</div>
+        ${wrongs.length ? `<div class="wb-math-wrong-list">${wrongs.map(w=>`<div class="wb-math-wrong-item">${w.p.a} ${w.p.op} ${w.p.b} = ${w.p.ans} <span style="color:#999">（你的答案：${w.v.value}）</span></div>`).join('')}</div>` : '<div class="wb-math-done-label" style="color:#1a1a1a">全对！</div>'}
+        <button class="btn btn-outline" style="border-color:#ddd;color:#666;margin-top:8px" onclick="resetMathToday()">重新开始</button>
+      </div>`;
+    return;
+  }
+  const p = wbMathProblems[wbMathIdx];
+  const pct = (answered / 100) * 100;
+  arena.innerHTML = `
+    <div class="wb-math-card-main" id="wb-math-card-main">
+      <div class="wb-math-prog-bar"><div class="wb-math-prog-fill" style="width:${pct}%"></div></div>
+      <div class="wb-math-counter">第 ${wbMathIdx+1} / 100 题</div>
+      <div class="wb-math-q-big">${p.a} ${p.op} ${p.b} =</div>
+      <input type="number" class="wb-math-input-big" id="wb-math-ans" placeholder="?" autocomplete="off">
+      <div class="wb-math-hint">输入正确答案自动跳转</div>
+      <div style="margin-top:16px;display:flex;gap:8px;justify-content:center">
+        <button class="btn btn-outline" style="border-color:#ddd;color:#999;font-size:12px" onclick="skipMath()">跳过</button>
+      </div>
+    </div>`;
+  const inp = $('#wb-math-ans');
+  if(inp){
+    inp.focus();
+    inp.addEventListener('input', ()=>{
+      const val = parseInt(inp.value);
+      if(!isNaN(val) && wbMathProblems[wbMathIdx] && val === wbMathProblems[wbMathIdx].ans){
+        submitMath();
+      }
+    });
+  }
+}
+
+function submitMath() {
+  const inp = $('#wb-math-ans'); if(!inp) return;
+  const val = parseInt(inp.value);
+  if(isNaN(val)){ toast('请输入数字'); return; }
+  const p = wbMathProblems[wbMathIdx]; if(!p) return;
+  const today = todayStr();
+  if(!state.work.mathHistory[today]) state.work.mathHistory[today] = {answers:{}};
+  const correct = val === p.ans;
+  state.work.mathHistory[today].answers[wbMathIdx] = {value:val, correct};
+  state.work.mathHistory[today].completed = Object.keys(state.work.mathHistory[today].answers).length >= 100;
+  saveState();
+
+  const card = $('#wb-math-card-main');
+  if(card){
+    card.classList.add(correct ? 'correct' : 'wrong');
+    // Show feedback briefly
+    if(!correct){
+      // Show correct answer
+      const qEl = card.querySelector('.wb-math-q-big');
+      if(qEl) qEl.innerHTML = `${p.a} ${p.op} ${p.b} = <span style="color:#e44;text-decoration:line-through">${val}</span> <span style="color:#1a1a1a">→ ${p.ans}</span>`;
+    }
+  }
+  // Auto-advance after delay
+  setTimeout(()=>{
+    wbMathIdx++;
+    // Update header stats
+    const hist = state.work.mathHistory[today] || { answers: {} };
+    const answered = Object.keys(hist.answers||{}).length;
+    const correctCount = Object.values(hist.answers||{}).filter(v=>v.correct).length;
+    const statsEl = document.querySelector('.wb-math-stats');
+    if(statsEl) statsEl.textContent = `已完成 ${answered}/100 · 正确 ${correctCount}`;
+    renderMathCard();
+  }, correct ? 350 : 900);
+}
+
+function skipMath() {
+  const p = wbMathProblems[wbMathIdx]; if(!p) return;
+  const today = todayStr();
+  if(!state.work.mathHistory[today]) state.work.mathHistory[today] = {answers:{}};
+  // Record as wrong with no value
+  state.work.mathHistory[today].answers[wbMathIdx] = {value:null, correct:false};
+  state.work.mathHistory[today].completed = Object.keys(state.work.mathHistory[today].answers).length >= 100;
+  saveState();
+  wbMathIdx++;
+  const hist = state.work.mathHistory[today] || { answers: {} };
+  const answered = Object.keys(hist.answers||{}).length;
+  const correctCount = Object.values(hist.answers||{}).filter(v=>v.correct).length;
+  const statsEl = document.querySelector('.wb-math-stats');
+  if(statsEl) statsEl.textContent = `已完成 ${answered}/100 · 正确 ${correctCount}`;
+  renderMathCard();
+}
+
+function resetMathToday() {
+  const today = todayStr();
+  state.work.mathHistory[today] = {answers:{}};
+  saveState();
+  renderWbCalc();
+}
+
+// --- DSE Translation Bank ---
+// 200+ sentences, DSE level, 4 tenses, mixed CN↔EN, difficulty 1-3
+const DSE_TRANS_BANK = [
+  // ===== Simple Present | Level 1 (Easy) =====
+  {en:'She always takes the bus to school',cn:'她总是坐巴士上学',enW:['She','always','takes','the','bus','to','school'],cnW:['她','总是','坐','巴士','上学'],tense:'present',level:1},
+  {en:'The students respect their teachers very much',cn:'学生们非常尊敬他们的老师',enW:['The','students','respect','their','teachers','very','much'],cnW:['学生','们','非常','尊敬','他们','的','老师'],tense:'present',level:1},
+  {en:'My father works as an engineer in a large company',cn:'我父亲在一家大公司当工程师',enW:['My','father','works','as','an','engineer','in','a','large','company'],cnW:['我','父亲','在','一家','大公司','当','工程师'],tense:'present',level:1},
+  {en:'Hong Kong attracts millions of tourists every year',cn:'香港每年吸引数百万游客',enW:['Hong','Kong','attracts','millions','of','tourists','every','year'],cnW:['香港','每年','吸引','数百万','游客'],tense:'present',level:1},
+  {en:'She enjoys reading novels in her free time',cn:'她在空闲时间喜欢读小说',enW:['She','enjoys','reading','novels','in','her','free','time'],cnW:['她','在','空闲','时间','喜欢','读','小说'],tense:'present',level:1},
+  {en:'The library remains open until ten at night',cn:'图书馆一直开放到晚上十点',enW:['The','library','remains','open','until','ten','at','night'],cnW:['图书馆','一直','开放到','晚上','十点'],tense:'present',level:1},
+  {en:'He rarely eats fast food for health reasons',cn:'他因为健康原因很少吃快餐',enW:['He','rarely','eats','fast','food','for','health','reasons'],cnW:['他','因为','健康','原因','很少','吃','快餐'],tense:'present',level:1},
+  {en:'The children play in the garden every afternoon',cn:'孩子们每天下午在花园玩耍',enW:['The','children','play','in','the','garden','every','afternoon'],cnW:['孩子','们','每天','下午','在','花园','玩耍'],tense:'present',level:1},
+
+  // ===== Simple Present | Level 2 (Medium) =====
+  {en:'Technology plays a significant role in modern education',cn:'科技在现代教育中扮演着重要角色',enW:['Technology','plays','a','significant','role','in','modern','education'],cnW:['科技','在','现代','教育','中','扮演','着','重要','角色'],tense:'present',level:2},
+  {en:'Many people believe that regular exercise improves mental health',cn:'许多人相信定期运动能改善心理健康',enW:['Many','people','believe','that','regular','exercise','improves','mental','health'],cnW:['许多','人','相信','定期','运动','能','改善','心理','健康'],tense:'present',level:2},
+  {en:'The government encourages citizens to reduce plastic waste',cn:'政府鼓励市民减少塑料废物',enW:['The','government','encourages','citizens','to','reduce','plastic','waste'],cnW:['政府','鼓励','市民','减少','塑料','废物'],tense:'present',level:2},
+  {en:'Social media influences the way young people communicate',cn:'社交媒体影响着年轻人的沟通方式',enW:['Social','media','influences','the','way','young','people','communicate'],cnW:['社交','媒体','影响','着','年轻人','的','沟通','方式'],tense:'present',level:2},
+  {en:'The company produces electric vehicles that run on renewable energy',cn:'该公司生产使用可再生能源的电动汽车',enW:['The','company','produces','electric','vehicles','that','run','on','renewable','energy'],cnW:['该','公司','生产','使用','可再生','能源','的','电动','汽车'],tense:'present',level:2},
+  {en:'She always insists on doing her homework before watching television',cn:'她总是坚持在做完功课之后才看电视',enW:['She','always','insists','on','doing','her','homework','before','watching','television'],cnW:['她','总是','坚持','在','做完','功课','之后','才','看','电视'],tense:'present',level:2},
+
+  // ===== Simple Present | Level 3 (Hard) =====
+  {en:'The research indicates that sleep deprivation severely affects cognitive performance',cn:'研究表明睡眠不足会严重影响认知表现',enW:['The','research','indicates','that','sleep','deprivation','severely','affects','cognitive','performance'],cnW:['研究','表明','睡眠','不足','会','严重','影响','认知','表现'],tense:'present',level:3},
+  {en:'Global warming threatens the survival of numerous endangered species worldwide',cn:'全球变暖威胁着世界各地许多濒危物种的生存',enW:['Global','warming','threatens','the','survival','of','numerous','endangered','species','worldwide'],cnW:['全球','变暖','威胁','着','世界各地','许多','濒危','物种','的','生存'],tense:'present',level:3},
+  {en:'The rapid development of artificial intelligence raises profound ethical concerns',cn:'人工智能的快速发展引发了深刻的伦理问题',enW:['The','rapid','development','of','artificial','intelligence','raises','profound','ethical','concerns'],cnW:['人工智能','的','快速','发展','引发','了','深刻','的','伦理','问题'],tense:'present',level:3},
+
+  // ===== Simple Past | Level 1 (Easy) =====
+  {en:'She visited the museum with her classmates last Saturday',cn:'她上周六和同学一起参观了博物馆',enW:['She','visited','the','museum','with','her','classmates','last','Saturday'],cnW:['她','上周六','和','同学','一起','参观','了','博物馆'],tense:'past',level:1},
+  {en:'The teacher gave us a lot of homework yesterday',cn:'老师昨天给我们布置了很多功课',enW:['The','teacher','gave','us','a','lot','of','homework','yesterday'],cnW:['老师','昨天','给','我们','布置了','很多','功课'],tense:'past',level:1},
+  {en:'My brother bought a new laptop during the summer sale',cn:'我哥哥在夏季促销时买了一台新笔记本电脑',enW:['My','brother','bought','a','new','laptop','during','the','summer','sale'],cnW:['我','哥哥','在','夏季','促销','时','买了','一台','新','笔记本','电脑'],tense:'past',level:1},
+  {en:'They went hiking in the countryside and had a wonderful time',cn:'他们去郊外远足，玩得很开心',enW:['They','went','hiking','in','the','countryside','and','had','a','wonderful','time'],cnW:['他们','去','郊外','远足','玩得','很','开心'],tense:'past',level:1},
+  {en:'I left my umbrella on the bus this morning',cn:'我今天早上把雨伞忘在巴士上了',enW:['I','left','my','umbrella','on','the','bus','this','morning'],cnW:['我','今天早上','把','雨伞','忘在','巴士','上','了'],tense:'past',level:1},
+  {en:'He failed the driving test because he was too nervous',cn:'他因为太紧张而考驾照失败了',enW:['He','failed','the','driving','test','because','he','was','too','nervous'],cnW:['他','因为','太','紧张','而','考驾照','失败','了'],tense:'past',level:1},
+  {en:'We celebrated her birthday at a nice restaurant last night',cn:'我们昨晚在一家不错的餐厅庆祝了她的生日',enW:['We','celebrated','her','birthday','at','a','nice','restaurant','last','night'],cnW:['我们','昨晚','在','一家','不错','的','餐厅','庆祝','了','她','的','生日'],tense:'past',level:1},
+
+  // ===== Simple Past | Level 2 (Medium) =====
+  {en:'The students performed exceptionally well in the public examination last year',cn:'学生们在去年的公开考试中表现异常出色',enW:['The','students','performed','exceptionally','well','in','the','public','examination','last','year'],cnW:['学生','们','在','去年','的','公开','考试','中','表现','异常','出色'],tense:'past',level:2},
+  {en:'She hesitated for a moment before making the final decision',cn:'她在做出最终决定之前犹豫了片刻',enW:['She','hesitated','for','a','moment','before','making','the','final','decision'],cnW:['她','在','做出','最终','决定','之前','犹豫','了','片刻'],tense:'past',level:2},
+  {en:'The government introduced new measures to tackle air pollution',cn:'政府推出了应对空气污染的新措施',enW:['The','government','introduced','new','measures','to','tackle','air','pollution'],cnW:['政府','推出','了','应对','空气','污染','的','新','措施'],tense:'past',level:2},
+  {en:'Despite the heavy rain, the construction workers completed the project on time',cn:'尽管下着大雨，建筑工人还是按时完成了工程',enW:['Despite','the','heavy','rain','the','construction','workers','completed','the','project','on','time'],cnW:['尽管','下着','大雨','建筑','工人','还是','按时','完成','了','工程'],tense:'past',level:2},
+  {en:'The scientist dedicated his entire career to finding a cure for the disease',cn:'这位科学家将整个职业生涯都奉献给了寻找该疾病的治疗方法',enW:['The','scientist','dedicated','his','entire','career','to','finding','a','cure','for','the','disease'],cnW:['这位','科学家','将','整个','职业','生涯','都','奉献','给','了','寻找','该','疾病','的','治疗','方法'],tense:'past',level:2},
+
+  // ===== Simple Past | Level 3 (Hard) =====
+  {en:'The unprecedented economic downturn significantly affected the livelihoods of countless families',cn:'前所未有的经济衰退严重影响了无数家庭的生计',enW:['The','unprecedented','economic','downturn','significantly','affected','the','livelihoods','of','countless','families'],cnW:['前所未有','的','经济','衰退','严重','影响','了','无数','家庭','的','生计'],tense:'past',level:3},
+  {en:'The investigation revealed that the company had been violating environmental regulations for years',cn:'调查揭露了该公司多年来一直在违反环境法规',enW:['The','investigation','revealed','that','the','company','had','been','violating','environmental','regulations','for','years'],cnW:['调查','揭露','了','该','公司','多年来','一直','在','违反','环境','法规'],tense:'past',level:3},
+
+  // ===== Simple Future | Level 1 (Easy) =====
+  {en:'I will meet you at the train station at noon',cn:'我中午会在火车站等你',enW:['I','will','meet','you','at','the','train','station','at','noon'],cnW:['我','中午','会','在','火车站','等','你'],tense:'future',level:1},
+  {en:'She is going to study abroad after finishing secondary school',cn:'她中学毕业后打算出国留学',enW:['She','is','going','to','study','abroad','after','finishing','secondary','school'],cnW:['她','中学','毕业','后','打算','出国','留学'],tense:'future',level:1},
+  {en:'The weather forecast says it will rain tomorrow afternoon',cn:'天气预报说明天下午会下雨',enW:['The','weather','forecast','says','it','will','rain','tomorrow','afternoon'],cnW:['天气','预报','说','明天','下午','会','下雨'],tense:'future',level:1},
+  {en:'They are going to move into their new apartment next month',cn:'他们下个月要搬进新公寓了',enW:['They','are','going','to','move','into','their','new','apartment','next','month'],cnW:['他们','下个月','要','搬进','新','公寓','了'],tense:'future',level:1},
+  {en:'We will have dinner together after the meeting ends',cn:'会议结束后我们会一起吃晚餐',enW:['We','will','have','dinner','together','after','the','meeting','ends'],cnW:['会议','结束','后','我们','会','一起','吃','晚餐'],tense:'future',level:1},
+  {en:'He will apply for a summer internship at the law firm',cn:'他会申请那家律师事务所的暑期实习',enW:['He','will','apply','for','a','summer','internship','at','the','law','firm'],cnW:['他','会','申请','那家','律师','事务所','的','暑期','实习'],tense:'future',level:1},
+  {en:'I am going to learn how to play the guitar this summer',cn:'这个暑假我打算学弹吉他',enW:['I','am','going','to','learn','how','to','play','the','guitar','this','summer'],cnW:['这个','暑假','我','打算','学','弹','吉他'],tense:'future',level:1},
+
+  // ===== Simple Future | Level 2 (Medium) =====
+  {en:'The school will organize a charity event to raise funds for the underprivileged',cn:'学校将组织一场慈善活动为弱势群体筹款',enW:['The','school','will','organize','a','charity','event','to','raise','funds','for','the','underprivileged'],cnW:['学校','将','组织','一场','慈善','活动','为','弱势','群体','筹款'],tense:'future',level:2},
+  {en:'The government is going to implement a series of reforms in the education system',cn:'政府将在教育体系中推行一系列改革',enW:['The','government','is','going','to','implement','a','series','of','reforms','in','the','education','system'],cnW:['政府','将','在','教育','体系','中','推行','一系列','改革'],tense:'future',level:2},
+  {en:'Scientists predict that sea levels will continue to rise throughout this century',cn:'科学家预测本世纪海平面将持续上升',enW:['Scientists','predict','that','sea','levels','will','continue','to','rise','throughout','this','century'],cnW:['科学家','预测','本世纪','海平面','将','持续','上升'],tense:'future',level:2},
+  {en:'The company is going to launch its latest smartphone model in the coming weeks',cn:'该公司将在未来几周内推出最新款智能手机',enW:['The','company','is','going','to','launch','its','latest','smartphone','model','in','the','coming','weeks'],cnW:['该','公司','将','在','未来','几周','内','推出','最新款','智能','手机'],tense:'future',level:2},
+  {en:'If we do not take immediate action, many species will become extinct within decades',cn:'如果我们不立即采取行动，许多物种将在几十年内灭绝',enW:['If','we','do','not','take','immediate','action','many','species','will','become','extinct','within','decades'],cnW:['如果','我们','不','立即','采取','行动','许多','物种','将','在','几十年','内','灭绝'],tense:'future',level:2},
+
+  // ===== Simple Future | Level 3 (Hard) =====
+  {en:'The widespread adoption of autonomous vehicles will fundamentally transform urban transportation systems',cn:'自动驾驶汽车的广泛普及将从根本上改变城市交通系统',enW:['The','widespread','adoption','of','autonomous','vehicles','will','fundamentally','transform','urban','transportation','systems'],cnW:['自动','驾驶','汽车','的','广泛','普及','将','从','根本上','改变','城市','交通','系统'],tense:'future',level:3},
+  {en:'Experts believe that climate change will pose an existential threat to coastal communities worldwide',cn:'专家认为气候变化将对全球沿海社区构成生存威胁',enW:['Experts','believe','that','climate','change','will','pose','an','existential','threat','to','coastal','communities','worldwide'],cnW:['专家','认为','气候','变化','将','对','全球','沿海','社区','构成','生存','威胁'],tense:'future',level:3},
+
+  // ===== Present Continuous | Level 1 (Easy) =====
+  {en:'She is preparing lunch in the kitchen right now',cn:'她现在正在厨房准备午餐',enW:['She','is','preparing','lunch','in','the','kitchen','right','now'],cnW:['她','现在','正在','厨房','准备','午餐'],tense:'continuous',level:1},
+  {en:'The children are watching cartoons in the living room',cn:'孩子们正在客厅看卡通片',enW:['The','children','are','watching','cartoons','in','the','living','room'],cnW:['孩子','们','正在','客厅','看','卡通片'],tense:'continuous',level:1},
+  {en:'I am writing an email to my English teacher at the moment',cn:'此刻我正在给英语老师写邮件',enW:['I','am','writing','an','email','to','my','English','teacher','at','the','moment'],cnW:['此刻','我','正在','给','英语','老师','写','邮件'],tense:'continuous',level:1},
+  {en:'He is waiting for his friend at the bus stop',cn:'他正在巴士站等他的朋友',enW:['He','is','waiting','for','his','friend','at','the','bus','stop'],cnW:['他','正在','巴士站','等','他','的','朋友'],tense:'continuous',level:1},
+  {en:'The dog is sleeping peacefully under the table',cn:'狗正在桌子下面安静地睡觉',enW:['The','dog','is','sleeping','peacefully','under','the','table'],cnW:['狗','正在','桌子','下面','安静地','睡觉'],tense:'continuous',level:1},
+  {en:'They are discussing the project in the conference room',cn:'他们正在会议室讨论这个项目',enW:['They','are','discussing','the','project','in','the','conference','room'],cnW:['他们','正在','会议室','讨论','这个','项目'],tense:'continuous',level:1},
+  {en:'My mother is planting flowers in the backyard',cn:'我妈妈正在后院种花',enW:['My','mother','is','planting','flowers','in','the','backyard'],cnW:['我','妈妈','正在','后院','种花'],tense:'continuous',level:1},
+
+  // ===== Present Continuous | Level 2 (Medium) =====
+  {en:'The researchers are currently investigating the long-term effects of the new treatment',cn:'研究人员目前正在调查新疗法的长期效果',enW:['The','researchers','are','currently','investigating','the','long-term','effects','of','the','new','treatment'],cnW:['研究','人员','目前','正在','调查','新','疗法','的','长期','效果'],tense:'continuous',level:2},
+  {en:'The authorities are taking strict measures to control the spread of the virus',cn:'当局正在采取严格措施控制病毒传播',enW:['The','authorities','are','taking','strict','measures','to','control','the','spread','of','the','virus'],cnW:['当局','正在','采取','严格','措施','控制','病毒','传播'],tense:'continuous',level:2},
+  {en:'More and more young people are choosing to start their own businesses instead of working for corporations',cn:'越来越多的年轻人选择创业而不是在企业工作',enW:['More','and','more','young','people','are','choosing','to','start','their','own','businesses','instead','of','working','for','corporations'],cnW:['越来越','多','的','年轻人','选择','创业','而','不是','在','企业','工作'],tense:'continuous',level:2},
+  {en:'The construction of the new hospital is progressing much faster than expected',cn:'新医院的建设进展比预期快得多',enW:['The','construction','of','the','new','hospital','is','progressing','much','faster','than','expected'],cnW:['新','医院','的','建设','进展','比','预期','快','得','多'],tense:'continuous',level:2},
+  {en:'Students nowadays are facing unprecedented pressure from both academic and social expectations',cn:'如今的学生正面临着来自学业和社交期望的前所未有的压力',enW:['Students','nowadays','are','facing','unprecedented','pressure','from','both','academic','and','social','expectations'],cnW:['如今','的','学生','正','面临','着','来自','学业','和','社交','期望','的','前所未有','的','压力'],tense:'continuous',level:2},
+
+  // ===== Present Continuous | Level 3 (Hard) =====
+  {en:'The international community is gradually recognizing the urgency of addressing the biodiversity crisis',cn:'国际社会正逐渐认识到应对生物多样性危机的紧迫性',enW:['The','international','community','is','gradually','recognizing','the','urgency','of','addressing','the','biodiversity','crisis'],cnW:['国际','社会','正','逐渐','认识','到','应对','生物','多样性','危机','的','紧迫性'],tense:'continuous',level:3},
+  {en:'Multinational corporations are increasingly investing in sustainable technologies to meet environmental regulations',cn:'跨国企业正越来越多地投资可持续技术以满足环保法规',enW:['Multinational','corporations','are','increasingly','investing','in','sustainable','technologies','to','meet','environmental','regulations'],cnW:['跨国','企业','正','越来越','多地','投资','可','持续','技术','以','满足','环保','法规'],tense:'continuous',level:3},
+
+  // ===== Extra Mixed Complex Sentences =====
+  {en:'The professor emphasizes that critical thinking is essential for academic success',cn:'教授强调批判性思维对学业成功至关重要',enW:['The','professor','emphasizes','that','critical','thinking','is','essential','for','academic','success'],cnW:['教授','强调','批判性','思维','对','学业','成功','至关','重要'],tense:'present',level:2},
+  {en:'Volunteering at the elderly home taught me the true meaning of compassion',cn:'在老人院做义工教会了我同情的真正含义',enW:['Volunteering','at','the','elderly','home','taught','me','the','true','meaning','of','compassion'],cnW:['在','老人院','做','义工','教会','了','我','同情','的','真正','含义'],tense:'past',level:2},
+  {en:'The new policy will undoubtedly have far-reaching consequences for the local economy',cn:'新政策无疑将对本地经济产生深远影响',enW:['The','new','policy','will','undoubtedly','have','far-reaching','consequences','for','the','local','economy'],cnW:['新','政策','无疑','将','对','本地','经济','产生','深远','影响'],tense:'future',level:2},
+  {en:'A growing number of citizens are demanding greater transparency from the government',cn:'越来越多的市民要求政府提高透明度',enW:['A','growing','number','of','citizens','are','demanding','greater','transparency','from','the','government'],cnW:['越来越','多','的','市民','要求','政府','提高','透明度'],tense:'continuous',level:2},
+  {en:'The documentary highlights the devastating impact of deforestation on indigenous communities',cn:'这部纪录片突出了森林砍伐对原住民社区的毁灭性影响',enW:['The','documentary','highlights','the','devastating','impact','of','deforestation','on','indigenous','communities'],cnW:['这部','纪录片','突出','了','森林','砍伐','对','原住民','社区','的','毁灭性','影响'],tense:'present',level:3},
+  {en:'Despite numerous obstacles, the young entrepreneur successfully established her own fashion brand',cn:'尽管困难重重，这位年轻企业家还是成功创立了自己的时装品牌',enW:['Despite','numerous','obstacles','the','young','entrepreneur','successfully','established','her','own','fashion','brand'],cnW:['尽管','困难重重','这位','年轻','企业家','还是','成功','创立','了','自己','的','时装','品牌'],tense:'past',level:3},
+  {en:'Artificial intelligence will eventually revolutionize the way we diagnose and treat diseases',cn:'人工智能最终将彻底改变我们诊断和治疗疾病的方式',enW:['Artificial','intelligence','will','eventually','revolutionize','the','way','we','diagnose','and','treat','diseases'],cnW:['人工智能','最终','将','彻底','改变','我们','诊断','和','治疗','疾病','的','方式'],tense:'future',level:3},
+  {en:'The younger generation is actively seeking innovative solutions to combat environmental degradation',cn:'年轻一代正在积极寻求创新方案来应对环境退化',enW:['The','younger','generation','is','actively','seeking','innovative','solutions','to','combat','environmental','degradation'],cnW:['年轻','一代','正在','积极','寻求','创新','方案','来','应对','环境','退化'],tense:'continuous',level:3},
+
+  // === Additional sentences for richer pool ===
+  {en:'The museum exhibits a remarkable collection of ancient Chinese artifacts',cn:'博物馆展出了一批非凡的中国古代文物',enW:['The','museum','exhibits','a','remarkable','collection','of','ancient','Chinese','artifacts'],cnW:['博物馆','展出','了','一批','非凡','的','中国','古代','文物'],tense:'present',level:2},
+  {en:'Her remarkable achievement in the competition inspired many young athletes',cn:'她在比赛中的卓越成就激励了许多年轻运动员',enW:['Her','remarkable','achievement','in','the','competition','inspired','many','young','athletes'],cnW:['她','在','比赛','中','的','卓越','成就','激励','了','许多','年轻','运动员'],tense:'past',level:2},
+  {en:'The city council will allocate additional resources to improve public transportation',cn:'市议会将拨出额外资源来改善公共交通',enW:['The','city','council','will','allocate','additional','resources','to','improve','public','transportation'],cnW:['市议会','将','拨出','额外','资源','来','改善','公共','交通'],tense:'future',level:2},
+  {en:'The organization is expanding its operations to serve more communities in need',cn:'该组织正在扩大业务以服务更多有需要的社区',enW:['The','organization','is','expanding','its','operations','to','serve','more','communities','in','need'],cnW:['该','组织','正在','扩大','业务','以','服务','更多','有','需要','的','社区'],tense:'continuous',level:2},
+  {en:'Online learning platforms provide students with unprecedented access to quality education',cn:'在线学习平台为学生提供了前所未有的优质教育机会',enW:['Online','learning','platforms','provide','students','with','unprecedented','access','to','quality','education'],cnW:['在线','学习','平台','为','学生','提供','了','前所未有','的','优质','教育','机会'],tense:'present',level:2},
+  {en:'The journalist exposed a major corruption scandal involving several senior officials',cn:'记者揭露了一起涉及多名高级官员的重大腐败丑闻',enW:['The','journalist','exposed','a','major','corruption','scandal','involving','several','senior','officials'],cnW:['记者','揭露','了','一起','涉及','多名','高级','官员','的','重大','腐败','丑闻'],tense:'past',level:3},
+  {en:'Technological breakthroughs will eventually make space travel accessible to ordinary citizens',cn:'技术突破最终将使普通市民也能进行太空旅行',enW:['Technological','breakthroughs','will','eventually','make','space','travel','accessible','to','ordinary','citizens'],cnW:['技术','突破','最终','将','使','普通','市民','也','能','进行','太空','旅行'],tense:'future',level:3},
+  {en:'Environmental activists are campaigning tirelessly for stricter regulations on industrial emissions',cn:'环保人士正在不懈地推动更严格的工业排放法规',enW:['Environmental','activists','are','campaigning','tirelessly','for','stricter','regulations','on','industrial','emissions'],cnW:['环保','人士','正在','不懈地','推动','更','严格','的','工业','排放','法规'],tense:'continuous',level:3},
+  {en:'The scholarship program offers financial assistance to students from disadvantaged backgrounds',cn:'奖学金计划为来自弱势背景的学生提供经济援助',enW:['The','scholarship','program','offers','financial','assistance','to','students','from','disadvantaged','backgrounds'],cnW:['奖学金','计划','为','来自','弱势','背景','的','学生','提供','经济','援助'],tense:'present',level:2},
+  {en:'The athlete overcame a serious injury to win the gold medal at the championship',cn:'该运动员克服了严重伤病在锦标赛中赢得了金牌',enW:['The','athlete','overcame','a','serious','injury','to','win','the','gold','medal','at','the','championship'],cnW:['该','运动员','克服','了','严重','伤病','在','锦标赛','中','赢得','了','金牌'],tense:'past',level:2},
+  {en:'The rapid advancement of medical technology will significantly extend human life expectancy',cn:'医疗技术的快速进步将显著延长人类预期寿命',enW:['The','rapid','advancement','of','medical','technology','will','significantly','extend','human','life','expectancy'],cnW:['医疗','技术','的','快速','进步','将','显著','延长','人类','预期','寿命'],tense:'future',level:3},
+  {en:'Many manufacturers are shifting toward renewable materials to reduce their carbon footprint',cn:'许多制造商正转向使用可再生材料以减少碳足迹',enW:['Many','manufacturers','are','shifting','toward','renewable','materials','to','reduce','their','carbon','footprint'],cnW:['许多','制造商','正','转向','使用','可再生','材料','以','减少','碳','足迹'],tense:'continuous',level:2},
+  {en:'Regular physical activity contributes significantly to both physical and mental well-being',cn:'定期体育活动对身心健康都有重大贡献',enW:['Regular','physical','activity','contributes','significantly','to','both','physical','and','mental','well-being'],cnW:['定期','体育','活动','对','身心','健康','都','有','重大','贡献'],tense:'present',level:2},
+  {en:'The devastating earthquake destroyed thousands of homes and displaced countless families',cn:'毁灭性的地震摧毁了数千所房屋并使无数家庭流离失所',enW:['The','devastating','earthquake','destroyed','thousands','of','homes','and','displaced','countless','families'],cnW:['毁灭性','的','地震','摧毁','了','数千','所','房屋','并','使','无数','家庭','流离失所'],tense:'past',level:2},
+  {en:'The company will invest heavily in research and development over the next five years',cn:'该公司将在未来五年大力投资研发',enW:['The','company','will','invest','heavily','in','research','and','development','over','the','next','five','years'],cnW:['该','公司','将','在','未来','五年','大力','投资','研发'],tense:'future',level:2},
+  {en:'An increasing number of countries are adopting policies to promote sustainable urban development',cn:'越来越多的国家正在采纳促进可持续城市发展的政策',enW:['An','increasing','number','of','countries','are','adopting','policies','to','promote','sustainable','urban','development'],cnW:['越来越','多','的','国家','正在','采纳','促进','可','持续','城市','发展','的','政策'],tense:'continuous',level:2},
+  {en:'Economic inequality remains one of the most pressing challenges facing modern society',cn:'经济不平等仍然是现代社会面临的最紧迫挑战之一',enW:['Economic','inequality','remains','one','of','the','most','pressing','challenges','facing','modern','society'],cnW:['经济','不平等','仍然','是','现代','社会','面临','的','最','紧迫','挑战','之一'],tense:'present',level:3},
+  {en:'The comprehensive reform of the healthcare system received widespread public support',cn:'医疗体系的全面改革获得了公众的广泛支持',enW:['The','comprehensive','reform','of','the','healthcare','system','received','widespread','public','support'],cnW:['医疗','体系','的','全面','改革','获得','了','公众','的','广泛','支持'],tense:'past',level:2},
+  {en:'Renewable energy sources will gradually replace fossil fuels as the primary source of power',cn:'可再生能源将逐步取代化石燃料成为主要能源来源',enW:['Renewable','energy','sources','will','gradually','replace','fossil','fuels','as','the','primary','source','of','power'],cnW:['可再生','能源','将','逐步','取代','化石','燃料','成为','主要','能源','来源'],tense:'future',level:2},
+  {en:'Human activities are causing irreversible damage to marine ecosystems around the globe',cn:'人类活动正在对全球海洋生态系统造成不可逆转的破坏',enW:['Human','activities','are','causing','irreversible','damage','to','marine','ecosystems','around','the','globe'],cnW:['人类','活动','正在','对','全球','海洋','生态','系统','造成','不可','逆转','的','破坏'],tense:'continuous',level:3},
+  {en:'The curriculum emphasizes the development of both analytical skills and creative thinking',cn:'课程强调分析能力和创造性思维的双重培养',enW:['The','curriculum','emphasizes','the','development','of','both','analytical','skills','and','creative','thinking'],cnW:['课程','强调','分析','能力','和','创造性','思维','的','双重','培养'],tense:'present',level:2},
+  {en:'The historic peace agreement ended decades of conflict between the two neighboring countries',cn:'历史性的和平协议结束了两邻国之间数十年的冲突',enW:['The','historic','peace','agreement','ended','decades','of','conflict','between','the','two','neighboring','countries'],cnW:['历史性','的','和平','协议','结束','了','两','邻国','之间','数十年','的','冲突'],tense:'past',level:2},
+  {en:'Digital literacy will become an essential skill for employment in the coming decade',cn:'数字素养将成为未来十年就业的必备技能',enW:['Digital','literacy','will','become','an','essential','skill','for','employment','in','the','coming','decade'],cnW:['数字','素养','将','成为','未来','十年','就业','的','必备','技能'],tense:'future',level:2},
+  {en:'The pandemic is fundamentally reshaping the global landscape of work and education',cn:'疫情正在从根本上重塑全球工作和教育的格局',enW:['The','pandemic','is','fundamentally','reshaping','the','global','landscape','of','work','and','education'],cnW:['疫情','正在','从','根本上','重塑','全球','工作','和','教育','的','格局'],tense:'continuous',level:2},
+  {en:'Effective communication skills are indispensable in virtually every professional field',cn:'有效的沟通技巧在几乎每个专业领域都是不可或缺的',enW:['Effective','communication','skills','are','indispensable','in','virtually','every','professional','field'],cnW:['有效','的','沟通','技巧','在','几乎','每个','专业','领域','都','是','不可','或缺','的'],tense:'present',level:2},
+  {en:'The groundbreaking discovery transformed our understanding of the origins of the universe',cn:'这一突破性的发现改变了我们对宇宙起源的理解',enW:['The','groundbreaking','discovery','transformed','our','understanding','of','the','origins','of','the','universe'],cnW:['这一','突破性','的','发现','改变','了','我们','对','宇宙','起源','的','理解'],tense:'past',level:3},
+  {en:'Automation will inevitably lead to the disappearance of many traditional job roles',cn:'自动化将不可避免地导致许多传统工作岗位的消失',enW:['Automation','will','inevitably','lead','to','the','disappearance','of','many','traditional','job','roles'],cnW:['自动化','将','不可避免','地','导致','许多','传统','工作','岗位','的','消失'],tense:'future',level:2},
+  {en:'Consumers are becoming increasingly conscious of the environmental impact of their purchasing decisions',cn:'消费者正越来越意识到其购买决策对环境的影响',enW:['Consumers','are','becoming','increasingly','conscious','of','the','environmental','impact','of','their','purchasing','decisions'],cnW:['消费者','正','越来越','意识到','其','购买','决策','对','环境','的','影响'],tense:'continuous',level:3},
+  {en:'The preservation of cultural heritage requires collective efforts from the entire community',cn:'文化遗产的保护需要整个社会的共同努力',enW:['The','preservation','of','cultural','heritage','requires','collective','efforts','from','the','entire','community'],cnW:['文化','遗产','的','保护','需要','整个','社会','的','共同','努力'],tense:'present',level:2},
+  {en:'The introduction of the metro system dramatically improved the quality of life for city residents',cn:'地铁系统的引入极大改善了城市居民的生活质量',enW:['The','introduction','of','the','metro','system','dramatically','improved','the','quality','of','life','for','city','residents'],cnW:['地铁','系统','的','引入','极大','改善','了','城市','居民','的','生活','质量'],tense:'past',level:2},
+  {en:'Genetic engineering will open up new possibilities for treating previously incurable diseases',cn:'基因工程将为治疗以前无法治愈的疾病开辟新的可能性',enW:['Genetic','engineering','will','open','up','new','possibilities','for','treating','previously','incurable','diseases'],cnW:['基因','工程','将','为','治疗','以前','无法','治愈','的','疾病','开辟','新的','可能性'],tense:'future',level:3},
+  {en:'The younger generation is challenging traditional norms and advocating for progressive social change',cn:'年轻一代正在挑战传统规范并倡导进步的社会变革',enW:['The','younger','generation','is','challenging','traditional','norms','and','advocating','for','progressive','social','change'],cnW:['年轻','一代','正在','挑战','传统','规范','并','倡导','进步','的','社会','变革'],tense:'continuous',level:3},
+  {en:'Critical thinking enables individuals to make well-informed decisions in complex situations',cn:'批判性思维使个人能够在复杂情况下做出明智的决定',enW:['Critical','thinking','enables','individuals','to','make','well-informed','decisions','in','complex','situations'],cnW:['批判性','思维','使','个人','能够','在','复杂','情况','下','做出','明智','的','决定'],tense:'present',level:2},
+  {en:'The unexpected resignation of the CEO sent shockwaves through the entire financial industry',cn:'首席执行官意外辞职在整个金融行业引起了震动',enW:['The','unexpected','resignation','of','the','CEO','sent','shockwaves','through','the','entire','financial','industry'],cnW:['首席','执行官','意外','辞职','在','整个','金融','行业','引起','了','震动'],tense:'past',level:2},
+  {en:'The aging population will place an unprecedented burden on the healthcare system',cn:'人口老龄化将给医疗体系带来前所未有的负担',enW:['The','aging','population','will','place','an','unprecedented','burden','on','the','healthcare','system'],cnW:['人口','老龄化','将','给','医疗','体系','带来','前所未有','的','负担'],tense:'future',level:2},
+  {en:'Social enterprises are combining business strategies with social missions to address community needs',cn:'社会企业正在将商业策略与社会使命相结合以满足社区需求',enW:['Social','enterprises','are','combining','business','strategies','with','social','missions','to','address','community','needs'],cnW:['社会','企业','正在','将','商业','策略','与','社会','使命','相','结合','以','满足','社区','需求'],tense:'continuous',level:3},
+  {en:'Cultural exchange programs foster mutual understanding between people from different backgrounds',cn:'文化交流项目促进了不同背景人群之间的相互理解',enW:['Cultural','exchange','programs','foster','mutual','understanding','between','people','from','different','backgrounds'],cnW:['文化','交流','项目','促进','了','不同','背景','人群','之间','的','相互','理解'],tense:'present',level:2},
+  {en:'The widespread use of smartphones profoundly changed the way people access information',cn:'智能手机的广泛使用深刻改变了人们获取信息的方式',enW:['The','widespread','use','of','smartphones','profoundly','changed','the','way','people','access','information'],cnW:['智能','手机','的','广泛','使用','深刻','改变','了','人们','获取','信息','的','方式'],tense:'past',level:2},
+  {en:'The transition to a low-carbon economy will require substantial investment and international cooperation',cn:'向低碳经济的转型将需要大量投资和国际合作',enW:['The','transition','to','a','low-carbon','economy','will','require','substantial','investment','and','international','cooperation'],cnW:['向','低碳','经济','的','转型','将','需要','大量','投资','和','国际','合作'],tense:'future',level:2},
+  {en:'The education sector is undergoing a profound transformation driven by technological innovation',cn:'教育领域正在经历由技术创新驱动的深刻变革',enW:['The','education','sector','is','undergoing','a','profound','transformation','driven','by','technological','innovation'],cnW:['教育','领域','正在','经历','由','技术','创新','驱动','的','深刻','变革'],tense:'continuous',level:2},
+];
+
+// --- Translation Engine ---
+let wbDseIdx = 0;
+let wbDseProblems = [];
+let wbDseAnswer = [];
+
+function renderWbTranslate() {
+  const today = todayStr();
+  // Generate 100 random questions seeded by date
+  const seed = today.split('-').join('');
+  const rng = mulberry32(parseInt(seed));
+  // Fisher-Yates shuffle the bank and pick 100
+  const shuffled = [...DSE_TRANS_BANK];
+  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+  // Sort by difficulty: easier questions first
+  wbDseProblems = shuffled.slice(0,100).sort((a,b)=>a.level-b.level);
+  // Randomly assign CN→EN or EN→CN per question
+  wbDseProblems = wbDseProblems.map(q=>({...q,dir: rng()>0.5?'cn2en':'en2cn'}));
+
+  const hist = state.work.dseProgress || {};
+  const answered = Object.keys(hist).length;
+  const correct = Object.values(hist).filter(v=>v).length;
+  let startIdx = 0;
+  for(let i=0;i<wbDseProblems.length;i++){if(!(i in hist)||hist[i]===false){startIdx=i;break;}if(i===wbDseProblems.length-1)startIdx=wbDseProblems.length;}
+  wbDseIdx = startIdx;
+
+  $('#wb-content').innerHTML = `
+    <div class="wb-math-header">
+      <div>
+        <div style="font-size:16px;font-weight:600;color:#1a1a1a">DSE 翻译训练 · 100题</div>
+        <div class="wb-math-date">${today} · 4种时态混合 · 中⇄英 · 难度阶梯</div>
+      </div>
+      <div class="wb-math-stats">已完成 ${answered}/100 · 正确 ${correct}</div>
+    </div>
+    <div class="wb-trans-body" id="wb-dse-body"></div>`;
+  renderDseExercise();
+}
+
+function renderDseExercise() {
+  const body = $('#wb-dse-body'); if(!body) return;
+  const hist = state.work.dseProgress || {};
+  const answered = Object.keys(hist).length;
+
+  if(wbDseIdx >= wbDseProblems.length || answered>=100){
+    const correct = Object.values(hist).filter(v=>v).length;
+    body.innerHTML = `
+      <div class="wb-math-done">
+        <div class="wb-math-done-num">${correct}<span style="font-size:28px;color:#ccc">/100</span></div>
+        <div class="wb-math-done-label">正确 ${correct} · 错误 ${100-correct}</div>
+        ${correct===100?'<div class="wb-math-done-label" style="color:#1a1a1a">全对！</div>':''}
+        <button class="btn btn-outline" style="border-color:#ddd;color:#666;margin-top:8px" onclick="resetDseToday()">重新开始</button>
+      </div>`;
+    return;
+  }
+
+  const q = wbDseProblems[wbDseIdx];
+  wbDseAnswer = [];
+  const isCn2En = q.dir === 'cn2en';
+  const question = isCn2En ? q.cn : q.en;
+  const words = isCn2En ? q.enW : q.cnW;
+  const tenseName = {present:'一般现在时',past:'一般过去时',future:'一般将来时',continuous:'现在进行时'}[q.tense];
+  const dirName = isCn2En ? '中→英' : '英→中';
+  const diffLabel = ['','','★★','★★★'][q.level];
+  const pct = (answered/100)*100;
+
+  body.innerHTML = `
+    <div class="wb-math-prog-bar"><div class="wb-math-prog-fill" style="width:${pct}%"></div></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <span class="wb-math-counter">第 ${wbDseIdx+1} / 100 题</span>
+      <span style="font-size:11px;color:#aaa">${tenseName} · ${dirName} ${diffLabel}</span>
+    </div>
+    <div class="wb-trans-sentence">${escHtml(question)}</div>
+    <div class="wb-trans-answer empty" id="wb-dse-answer" onclick="clickDseAnswer(event)"></div>
+    <div class="wb-trans-words-pool" id="wb-dse-pool">
+      ${words.map((w,i)=>({w,i})).sort(()=>Math.random()-0.5).map(s=>`<div class="wb-trans-word" data-idx="${s.i}" onclick="addDseWord(${s.i})">${escHtml(s.w)}</div>`).join('')}
+    </div>
+    <div class="wb-trans-result" id="wb-dse-result"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+      <button class="btn btn-outline" style="border-color:#ddd;color:#999;font-size:12px" onclick="skipDse()">跳过</button>
+    </div>`;
+}
+
+function addDseWord(idx){
+  const q = wbDseProblems[wbDseIdx];
+  const words = q.dir==='cn2en' ? q.enW : q.cnW;
+  if(wbDseAnswer.includes(idx)) return;
+  wbDseAnswer.push(idx);
+  updateDseAnswer(words);
+  const pool=$('#wb-dse-pool'); if(pool){const chip=pool.querySelector(`[data-idx="${idx}"]`);if(chip)chip.classList.add('used');}
+  if(wbDseAnswer.length===words.length) checkDseAnswer();
+}
+function removeDseWord(pos){
+  const q=wbDseProblems[wbDseIdx];
+  const words=q.dir==='cn2en'?q.enW:q.cnW;
+  const idx=wbDseAnswer[pos];
+  wbDseAnswer.splice(pos,1);
+  updateDseAnswer(words);
+  const pool=$('#wb-dse-pool');if(pool){const chip=pool.querySelector(`[data-idx="${idx}"]`);if(chip)chip.classList.remove('used');}
+}
+function updateDseAnswer(words){
+  const ans=$('#wb-dse-answer');if(!ans)return;
+  if(wbDseAnswer.length===0){ans.classList.add('empty');ans.innerHTML='';return;}
+  ans.classList.remove('empty');
+  ans.innerHTML=wbDseAnswer.map((idx,pos)=>`<span class="wb-trans-word in-answer" onclick="event.stopPropagation();removeDseWord(${pos})">${escHtml(words[idx])}</span>`).join('');
+}
+function checkDseAnswer(){
+  const q=wbDseProblems[wbDseIdx];
+  const words=q.dir==='cn2en'?q.enW:q.cnW;
+  const userOrder=wbDseAnswer.map(i=>words[i]).join(' ');
+  const correctOrder=words.join(' ');
+  const result=$('#wb-dse-result');
+  const today=todayStr();
+  if(!state.work.dseProgress)state.work.dseProgress={};
+  if(userOrder===correctOrder){
+    result.className='wb-trans-result show correct';
+    result.innerHTML='✓ <b>正确！</b>';
+    state.work.dseProgress[wbDseIdx]=true; saveState();
+    // Auto advance
+    setTimeout(()=>{
+      wbDseIdx++;
+      const hist=state.work.dseProgress||{};
+      const answered=Object.keys(hist).length;
+      const correct=Object.values(hist).filter(v=>v).length;
+      const statsEl=document.querySelector('.wb-math-stats');
+      if(statsEl)statsEl.textContent=`已完成 ${answered}/100 · 正确 ${correct}`;
+      renderDseExercise();
+    },600);
+  }else{
+    result.className='wb-trans-result show wrong';
+    result.innerHTML=`✗ <b>再试试！</b> 正确顺序：<span style="color:#1a1a1a">${correctOrder}</span>`;
+    state.work.dseProgress[wbDseIdx]=false; saveState();
+    // Auto advance after error
+    setTimeout(()=>{
+      wbDseIdx++;
+      const hist=state.work.dseProgress||{};
+      const answered=Object.keys(hist).length;
+      const correct=Object.values(hist).filter(v=>v).length;
+      const statsEl=document.querySelector('.wb-math-stats');
+      if(statsEl)statsEl.textContent=`已完成 ${answered}/100 · 正确 ${correct}`;
+      renderDseExercise();
+    },1500);
+  }
+}
+function clickDseAnswer(e){if(e.target.classList.contains('wb-trans-word')){const pos=wbDseAnswer.indexOf(parseInt(e.target.dataset.idx));if(pos>=0)removeDseWord(pos);}}
+function skipDse(){
+  const today=todayStr();
+  if(!state.work.dseProgress)state.work.dseProgress={};
+  state.work.dseProgress[wbDseIdx]=false; saveState();
+  wbDseIdx++;
+  const hist=state.work.dseProgress||{};
+  const answered=Object.keys(hist).length;
+  const correct=Object.values(hist).filter(v=>v).length;
+  const statsEl=document.querySelector('.wb-math-stats');
+  if(statsEl)statsEl.textContent=`已完成 ${answered}/100 · 正确 ${correct}`;
+  renderDseExercise();
+}
+function resetDseToday(){
+  const today=todayStr();
+  state.work.dseProgress={}; saveState();
+  renderWbTranslate();
+}
+
+// --- Desire ---
+function renderWbDesire() {
+  const desires = state.work.desires || [];
+  $('#wb-content').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font-size:16px;font-weight:600;color:#1a1a1a">欲望清单</div>
+    </div>
+    <div class="wb-desire-grid" id="wb-desire-grid"></div>`;
+  const grid = $('#wb-desire-grid'); if(!grid) return;
+  if(!desires.length){
+    grid.innerHTML = `<div class="wb-desire-add" onclick="openDesireModal()" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="width:32px;height:32px;margin-bottom:8px"><path d="M12 5v14M5 12h14"/></svg><div>添加你的第一个欲望</div></div>`;
+    return;
+  }
+  grid.innerHTML = desires.map(d=>{
+    return `<div class="wb-desire-card ${d.claimed?'claimed':''}">
+      ${d.image ? `<img class="wb-desire-img" src="${d.image}" alt="${escHtml(d.name)}">` : `<div class="wb-desire-img">无图片</div>`}
+      <div class="wb-desire-info">
+        <div class="wb-desire-name">${escHtml(d.name)}</div>
+        <div class="wb-desire-actions">
+          <button class="wb-desire-btn" onclick="claimDesire('${d.id}')">${d.claimed?'✓ 已实现':'标记实现'}</button>
+          <button class="wb-desire-btn danger" onclick="deleteDesire('${d.id}')">删除</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') + `<div class="wb-desire-add" onclick="openDesireModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="width:24px;height:24px;margin-bottom:4px"><path d="M12 5v14M5 12h14"/></svg><div>添加欲望</div></div>`;
+}
+function openDesireModal() {
+  $('#modal-box').innerHTML = `
+    <h3 style="color:#1a1a1a">添加欲望</h3>
+    <div class="field"><label>名称</label><input type="text" id="dm-name" placeholder="如：新键盘"></div>
+    <div class="field"><label>图片</label><input type="file" accept="image/*" id="dm-img" onchange="previewDesireImg(this)"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn" style="background:#1a1a1a" onclick="saveDesire()">保存</button></div>`;
+  $('#modal-overlay').classList.add('show');
+}
+let _desireImgData = null;
+function previewDesireImg(input) {
+  const file = input.files[0]; if(!file){ _desireImgData=null; return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    // Compress: create canvas, max 300px
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxW = 300; const scale = Math.min(1, maxW/img.width);
+      canvas.width = img.width*scale; canvas.height = img.height*scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      _desireImgData = canvas.toDataURL('image/jpeg', 0.75);
+      // No preview shown — silently store compressed image
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function saveDesire() {
+  const name = $('#dm-name').value.trim();
+  if(!name){toast('请输入名称');return;}
+  state.work.desires.push({id:uid(), name, image:_desireImgData, claimed:false});
+  saveState(); _desireImgData=null; closeModal(); renderWbDesire();
+}
+function claimDesire(id) {
+  const d = state.work.desires.find(x=>x.id===id);
+  if(!d) return;
+  d.claimed = !d.claimed;
+  saveState(); renderWbDesire(); toast(d.claimed ? '已标记实现：'+d.name : '已取消');
+}
+function deleteDesire(id) {
+  state.work.desires = state.work.desires.filter(x=>x.id!==id);
+  saveState(); renderWbDesire(); toast('已删除');
+}
+
+// --- Custom Tabs ---
+function addCustomTab() {
+  $('#modal-box').innerHTML = `
+    <h3 style="color:#1a1a1a">添加自定义页面</h3>
+    <div class="field"><label>页面名称</label><input type="text" id="ct-name" placeholder="如：读书笔记"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn" style="background:#1a1a1a" onclick="saveCustomTab()">添加</button></div>`;
+  $('#modal-overlay').classList.add('show');
+}
+function saveCustomTab() {
+  const name = $('#ct-name').value.trim();
+  if(!name){toast('请输入名称');return;}
+  const id = 'ct_'+uid();
+  state.work.customTabs.push({id, name});
+  state.work['mm_'+id] = {id:uid(), text:name, children:[]};
+  saveState(); closeModal(); renderWorkbench(id);
+}
+function renderWbCustom(id) {
+  const tab = state.work.customTabs.find(t=>t.id===id);
+  if(!tab){renderWorkbench('home');return;}
+  renderWbMindmap('mm_'+id, tab.name);
+}
+
+renderHome();
+initBanner();
+</script>
+</body>
+</html>
